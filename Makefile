@@ -56,7 +56,7 @@ help:
 	@printf '  make check               依赖 + 健康检查\n'
 	@printf '  make version             显示 update.sh 版本\n'
 	@printf '\n'
-	@printf '  make new                 交互式新建文章（目录识别/翻译文件名/推荐标签/完整配置）\n'
+	@printf '  make new                 交互式新建文章（两级分类上下键选择/翻译文件名/推荐标签/完整配置）\n'
 	@printf '                          标签会用相似度匹配已有标签，避免重复\n'
 	@printf '  make edit Q="slug/标题"    按 slug 或标题（部分）打开文章\n'
 	@printf '\n'

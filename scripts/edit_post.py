@@ -41,12 +41,16 @@ def load_posts():
     for index in POSTS.rglob("index.md"):
         if any(part.startswith(".") for part in index.parts):
             continue
+        try:
+            section = index.parent.parent.relative_to(POSTS).as_posix()
+        except ValueError:
+            section = index.parent.parent.name
         posts.append(
             {
                 "path": index,
                 "slug": index.parent.name,
                 "title": read_title(index),
-                "section": index.parent.parent.name,
+                "section": section,
             }
         )
     return posts

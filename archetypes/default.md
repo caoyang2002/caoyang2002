@@ -3,6 +3,7 @@ title = '{{ replace .File.ContentBaseName "-" " " | title }}'
 date = {{ .Date }}
 draft = false
 author = "{{ .Site.Params.defaults.author | default "simons" }}"
+type = "article"
 
 categories = {{ .Site.Params.defaults.categories | default (slice "暂无") | jsonify }}
 tags = {{ .Site.Params.defaults.tags | default (slice "暂无") | jsonify }}

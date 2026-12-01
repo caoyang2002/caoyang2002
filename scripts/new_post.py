@@ -8,8 +8,8 @@ Usage:
 
 Steps:
     1. title / description
-    2. category (top 10 sections, auto-discovered directory list)
-    3. directory (scanned from content/zh/posts)
+    2. level-1 / level-2 category (arrow-key menu)
+    3. article type (arrow-key menu, written to `type`)
     4. filename (Volcengine zh -> en translation, snake_case)
     5. tags (title-based suggestions + existing-tag autocomplete + custom)
     6. full front matter (cover, summary, keywords, series, weight,
@@ -35,18 +35,88 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "content" / "zh" / "posts"
 
-SECTION_LABELS = {
-    "tech": "技术",
-    "programming": "编程",
-    "marketing": "商业",
-    "design": "设计",
-    "engineering": "工程",
-    "science": "科学",
-    "life": "生活",
-    "notes": "笔记",
-    "media": "媒体",
-    "other": "其他",
+CATEGORIES = {
+    "technology": ("技术", "软件、系统、AI、硬件与前沿技术", [
+        ("programming", "编程", "编程、语言、算法"),
+        ("software-engineering", "软件工程", "软件工程、架构、工程实践"),
+        ("ai-data", "AI 与数据", "AI、数据、机器学习"),
+        ("security", "安全", "安全、隐私、攻防"),
+        ("infrastructure-devops", "基础设施", "基础设施、运维、DevOps、云"),
+        ("tools", "工具", "工具、效率、编辑器、工作流"),
+        ("hardware", "硬件", "硬件、设备、嵌入式"),
+        ("open-source", "开源", "开源项目、社区、许可证"),
+        ("emerging-tech", "新兴技术", "新兴技术、前沿观察"),
+    ]),
+    "design": ("设计", "界面、体验、视觉与设计方法", [
+        ("ui", "界面设计", "界面设计"),
+        ("ux", "用户体验", "用户体验、用户研究"),
+        ("interaction", "交互设计", "交互设计"),
+        ("visual", "视觉", "视觉、排版、色彩"),
+        ("product-design", "产品设计", "产品设计"),
+        ("design-system", "设计系统", "设计系统、组件规范"),
+        ("branding", "品牌", "品牌、标识"),
+        ("design-research", "设计研究", "设计研究、方法"),
+    ]),
+    "business": ("商业", "营销、产品、战略与经营管理", [
+        ("marketing", "营销", "营销、内容、渠道"),
+        ("management", "管理", "管理、团队、组织"),
+        ("product", "产品", "产品、需求、路线图"),
+        ("startup", "创业", "创业、融资、商业模式"),
+        ("growth", "增长", "增长、运营、转化"),
+        ("strategy", "战略", "战略、竞争、市场"),
+        ("operations", "运营", "运营、流程、供应链"),
+        ("career-organization", "职业发展", "职业发展、组织文化"),
+        ("finance", "财务", "财务、投资、成本"),
+    ]),
+    "science": ("科学", "研究、方法论与自然科学", [
+        ("research", "研究", "研究、论文、学术动态"),
+        ("methodology", "方法论", "方法论、实验设计、统计"),
+        ("natural-science", "自然科学", "物理、化学、生物、地球"),
+        ("social-science", "社会科学", "社会学、经济学、认知"),
+        ("data-methods", "数据方法", "数据方法、测量、分析"),
+        ("academic", "学术", "学术写作、同行评议、科研职业"),
+    ]),
+    "education": ("教育", "学习方法、教学与教育资源", [
+        ("learning", "学习", "学习方法、知识管理"),
+        ("teaching", "教学", "教学、课程、培训"),
+        ("resources", "资源", "资源、书单、课程推荐"),
+        ("edtech", "教育科技", "教育科技、在线学习"),
+    ]),
+    "life": ("生活", "健康、心理、成长与日常", [
+        ("health", "健康", "健康、运动、睡眠"),
+        ("psychology", "心理", "心理、情绪、认知"),
+        ("personal-growth", "个人成长", "个人成长、习惯、反思"),
+        ("travel", "旅行", "旅行、地理、出行"),
+        ("food", "饮食", "饮食、烹饪"),
+        ("lifestyle", "生活方式", "生活方式、家居、消费"),
+        ("personal-finance", "个人财务", "个人财务、理财"),
+        ("relationships", "关系", "关系、家庭、社交"),
+    ]),
+    "culture": ("文化", "媒体、社会、阅读与艺术", [
+        ("media", "媒体", "媒体、传播、内容产业"),
+        ("society", "社会", "社会、时事、公共议题"),
+        ("reading", "阅读", "阅读、书评、书单"),
+        ("film-tv", "影视", "影视、剧集"),
+        ("art", "艺术", "艺术、音乐、摄影"),
+        ("games", "游戏", "游戏、互动娱乐"),
+        ("history-philosophy", "历史哲学", "历史、哲学、思想"),
+        ("language", "语言", "语言、写作、翻译"),
+    ]),
+    "uncategorized": ("未分类", "暂时无法归类的兜底内容", [
+        ("general", "综合", "暂时无法归类的兜底"),
+    ]),
 }
+
+ARTICLE_TYPES = [
+    ("article", "普通文章"),
+    ("note", "短笔记/随笔"),
+    ("tutorial", "教程/How-to"),
+    ("review", "书评/影评/产品评测"),
+    ("essay", "观点/评论"),
+    ("news", "动态/新闻"),
+    ("project", "项目/作品展示"),
+    ("reference", "资源/清单/参考"),
+]
 
 # common abbreviations -> canonical existing tag
 ALIAS = {
@@ -143,6 +213,82 @@ def ask(prompt, default=""):
     return val if val else default
 
 
+def read_key():
+    """Read one keypress in raw mode (arrows, enter, esc)."""
+    import termios
+    import tty
+
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        ch = sys.stdin.read(1)
+        if ch == "\x03":
+            raise KeyboardInterrupt
+        if ch == "\x1b":
+            nxt = sys.stdin.read(1)
+            if nxt == "[":
+                code = sys.stdin.read(1)
+                return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(code, "")
+            return "esc"
+        if ch in ("\r", "\n"):
+            return "enter"
+        return ch
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+
+
+def select_menu(title, items, default=0, allow_back=False):
+    """Arrow-key menu. items: list of (value, label, description)."""
+    hint = "↑/↓ 选择，Enter 确认"
+    if allow_back:
+        hint += "，← 返回"
+    if not sys.stdin.isatty():
+        print(f"\n{CYAN}{title}{NC}")
+        for i, (_, label, desc) in enumerate(items, 1):
+            print(f"  {i}) {label}  {DIM}{desc}{NC}")
+        while True:
+            raw = ask(f"输入序号 [{default + 1}]: ", str(default + 1))
+            if raw.isdigit() and 1 <= int(raw) <= len(items):
+                return items[int(raw) - 1][0]
+            print(f"{RED}请输入 1-{len(items)}{NC}")
+
+    idx = max(0, min(default, len(items) - 1))
+    n = len(items)
+
+    def render():
+        for i, (_, label, desc) in enumerate(items):
+            active = i == idx
+            marker = "❯" if active else " "
+            color = GREEN if active else ""
+            tail = NC if active else ""
+            print(f" {color}{marker} {label}{tail}  {DIM}{desc}{NC}")
+
+    print(f"\n{CYAN}{title}{NC}  {DIM}（{hint}）{NC}")
+    render()
+    while True:
+        key = read_key()
+        if key == "up":
+            idx = (idx - 1) % n
+        elif key == "down":
+            idx = (idx + 1) % n
+        elif key == "left" and allow_back:
+            return None
+        elif key == "enter":
+            print()
+            return items[idx][0]
+        elif key.isdigit() and 1 <= int(key) <= n:
+            idx = int(key) - 1
+            sys.stdout.write(f"\x1b[{n}A")
+            render()
+            print()
+            return items[idx][0]
+        else:
+            continue
+        sys.stdout.write(f"\x1b[{n}A")
+        render()
+
+
 def split_front_matter(txt):
     m = re.match(r"^(\+\+\+|---)[ \t]*\r?\n", txt)
     if not m:
@@ -208,41 +354,6 @@ def read_title(path):
         return ""
     match = re.search(r'(?m)^\s*title\s*[:=]\s*["\']?(.+?)["\']?\s*$', text)
     return match.group(1).strip() if match else ""
-
-
-def section_label(folder, title=""):
-    if folder in SECTION_LABELS:
-        return SECTION_LABELS[folder]
-    return title.strip() or folder
-
-
-def discover_sections():
-    sections = []
-    for directory in POSTS.iterdir():
-        if not directory.is_dir():
-            continue
-        index = directory / "_index.md"
-        if not index.exists():
-            continue
-        title = read_title(index)
-        count = len(list(directory.rglob("index.md")))
-        sections.append(
-            {
-                "folder": directory.name,
-                "label": section_label(directory.name, title),
-                "title": title,
-                "count": count,
-            }
-        )
-    sections.sort(key=lambda item: (-item["count"], item["folder"]))
-    return sections
-
-
-def label_for_folder(folder, sections, fallback):
-    for section in sections:
-        if section["folder"] == folder:
-            return section["label"]
-    return SECTION_LABELS.get(folder, fallback)
 
 
 def load_tags():
@@ -426,60 +537,6 @@ def prompt_tags(counts, title):
     return tags
 
 
-def choose_from_all(sections):
-    print(f"\n{CYAN}全部目录{NC}")
-    for i, section in enumerate(sections, 1):
-        print(
-            f"  {i}) {section['label']}  "
-            f"{DIM}（{section['folder']}，{section['count']} 篇）{NC}"
-        )
-    while True:
-        raw = ask("输入序号: ")
-        if raw.isdigit() and 1 <= int(raw) <= len(sections):
-            return sections[int(raw) - 1]
-        print(f"{RED}请输入 1-{len(sections)}{NC}")
-
-
-def choose_category(sections):
-    if not sections:
-        return {"folder": "tech", "label": "技术", "count": 0}
-
-    primary = sections[:10]
-    print(f"\n{CYAN}选择分类{NC}  {DIM}（目录自动识别）{NC}")
-    for i, section in enumerate(primary, 1):
-        print(
-            f"  {i}) {section['label']}  "
-            f"{DIM}（{section['folder']}，{section['count']} 篇）{NC}"
-        )
-
-    more = len(primary) + 1
-    has_more = len(sections) > len(primary)
-    if has_more:
-        print(f"  {more}) 更多目录...")
-
-    limit = more if has_more else len(primary)
-    while True:
-        raw = ask("输入序号 [1]: ", "1")
-        if raw.isdigit():
-            choice = int(raw)
-            if 1 <= choice <= len(primary):
-                return primary[choice - 1]
-            if has_more and choice == more:
-                return choose_from_all(sections)
-        print(f"{RED}请输入 1-{limit}{NC}")
-
-
-def choose_dir(default, sections):
-    existing = sorted({section["folder"] for section in sections} | {default})
-    print(f"\n{CYAN}选择目录（留空使用默认）{NC}")
-    print(f"{DIM}可用：{', '.join(existing)}{NC}")
-    while True:
-        raw = ask(f"目录 [{default}]: ", default)
-        if re.match(r"^[A-Za-z0-9_-]+$", raw):
-            return raw
-        print(f"{RED}目录只能包含字母、数字、_、-{NC}")
-
-
 def ask_int(prompt, default=0):
     while True:
         raw = ask(prompt, str(default))
@@ -541,13 +598,32 @@ def auto_slug(title):
     return snake_case(translated) or slugify(title), translated
 
 
+def choose_category():
+    while True:
+        l1_items = [
+            (slug, f"{label}  ({slug})", desc)
+            for slug, (label, desc, _) in CATEGORIES.items()
+        ]
+        l1 = select_menu("选择一级分类", l1_items, default=0)
+        l1z, _, children = CATEGORIES[l1]
+        l2_items = [
+            (slug, f"{label}  ({slug})", desc) for slug, label, desc in children
+        ]
+        l2 = select_menu(
+            f"{l1z} / 选择二级分类", l2_items, default=0, allow_back=True
+        )
+        if l2 is None:
+            continue
+        l2z = next(label for slug, label, _ in children if slug == l2)
+        return l1, l2, l1z, l2z
+
+
 def main():
     os.chdir(ROOT)
     counts = load_tags()
-    sections = discover_sections()
     print(
         f"\n{CYAN}新建文章{NC}  "
-        f"{DIM}（已有 {len(counts)} 个标签，{len(sections)} 个目录）{NC}\n"
+        f"{DIM}（已有 {len(counts)} 个标签，{len(CATEGORIES)} 个一级分类）{NC}\n"
     )
 
     # 1. 标题
@@ -560,14 +636,12 @@ def main():
     # 2. 摘要
     desc = ask("摘要 description（列表卡片用，建议填写）: ")
 
-    # 3. 分类与目录（目录自动识别）
-    selected = choose_category(sections)
-    folder = choose_dir(selected["folder"], sections)
-    known_folders = {section["folder"] for section in sections}
-    if folder in known_folders:
-        category = label_for_folder(folder, sections, selected["label"])
-    else:
-        category = ask(f"分类名称 [{selected['label']}]: ", selected["label"])
+    # 3. 两级分类（上下键选择）
+    l1, l2, l1z, l2z = choose_category()
+    folder = f"{l1}/{l2}"
+
+    # 3.5 文章类型（type 字段）
+    atype = select_menu("文章类型 type", ARTICLE_TYPES, default=0)
 
     # 4. 文件名：火山引擎翻译为英文后转蛇形命名
     name = ""
@@ -625,7 +699,8 @@ def main():
     print(f"\n{CYAN}确认信息{NC}")
     print(f"  标题：{title}")
     print(f"  文件：content/zh/posts/{folder}/{name}/index.md")
-    print(f"  分类：{category}")
+    print(f"  分类：{l1z} / {l2z}")
+    print(f"  类型：{atype}")
     print(f"  目录：{folder}")
     print(f"  标签：{', '.join(tags)}")
     if weight:
@@ -675,7 +750,8 @@ def main():
     block = set_scalar(block, "series", series, yaml)
     block = set_scalar(block, "cover", cover, yaml)
     block = set_scalar(block, "image", image, yaml)
-    block = set_arr(block, "categories", [category], yaml)
+    block = set_scalar(block, "type", atype, yaml)
+    block = set_arr(block, "categories", [l1z, l2z], yaml)
     block = set_arr(block, "tags", tags, yaml)
     block = set_arr(block, "keywords", keywords, yaml)
     block = set_arr(block, "images", images, yaml)

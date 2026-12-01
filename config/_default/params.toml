@@ -43,10 +43,10 @@ groupByYear = true
   draft = false
   author = "simons"
   toc = true
-  categories = ["暂无"]
+  categories = ["未分类", "综合"]
   tags = ["暂无"]
   # description = "糟糕，写文章的时候忘记添加描述了！！！"
 
 [frontmatter]
-  default = ["title", "author", "date", "draft", "categories", "tags", "description"]
-  post = ["title", "author", "date", "draft", "categories", "tags", "description","codeRunners"]
+  default = ["title", "author", "date", "draft", "type", "categories", "tags", "description"]
+  post = ["title", "author", "date", "draft", "type", "categories", "tags", "description","codeRunners"]

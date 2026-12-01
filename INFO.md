@@ -13,7 +13,7 @@ https://simons.qzz.io
 # 基本命令
 
 ```bash
-hugo new content/zh/posts/tech/name.md
+hugo new content/zh/posts/technology/tools/name.md
 ```
 
 或使用脚本：
@@ -29,7 +29,7 @@ hugo new content/zh/posts/tech/name.md
 ### 1. 基本使用：
 
 ```bash
-python3 md_image_downloader.py content/zh/posts/tech/name.md
+python3 md_image_downloader.py content/zh/posts/technology/tools/name.md
 ```
 这会：
 - 下载图片到 `static/assets/post_images/`
@@ -38,13 +38,13 @@ python3 md_image_downloader.py content/zh/posts/tech/name.md
 详细输出
 
 ```bash
-python3 md_image_downloader.py content/zh/posts/tech/test_image.md --verbose
+python3 md_image_downloader.py content/zh/posts/technology/tools/test_image.md --verbose
 ```
 
 文章 slug 作为前缀
 
 ```bash
-python3 md_image_downloader.py content/zh/posts/tech/test_image.md --post-slug "your-article-slug" #  使用你自定义的 slug 
+python3 md_image_downloader.py content/zh/posts/technology/tools/test_image.md --post-slug "your-article-slug" #  使用你自定义的 slug 
 ```
 
 ### 2. 指定自定义路径：
@@ -73,7 +73,7 @@ python3 md_image_downloader.py -c config.json article.md
 
 ```json
 {
-  "md_file": "content/zh/posts/tech/my-article.md",
+  "md_file": "content/zh/posts/technology/tools/my-article.md",
   "storage_dir": "static/assets/post_images",
   "md_path_prefix": "/assets/post_images",
   "naming_method": "sequential",

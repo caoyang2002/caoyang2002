@@ -10,7 +10,7 @@
 
 站点结构：
 
-- `content/zh/`：正文内容根目录，文章统一放在 `content/zh/posts/<板块>/`。
+- `content/zh/`：正文内容根目录，文章统一放在 `content/zh/posts/<一级分类>/<二级分类>/`。
 - `config/_default/`：默认配置；`config/production/`：生产覆盖配置。
 - `themes/hugo-focus/`：主题（git submodule），非必要不要修改。
 - `static/`：原样发布的静态资源；`assets/` 由 Hugo Pipes 处理。
@@ -21,13 +21,13 @@
 
 | 目的 | 命令 | 说明 |
 | :--- | :--- | :--- |
-| 新建文章 | `make new` | 交互式创建；自动识别目录、翻译文件名、推荐标签，创建后用 `open` 打开文件 |
+| 新建文章 | `make new` | 交互式创建；上下键选择两级分类与文章类型、翻译文件名、推荐标签，创建后用 `open` 打开文件 |
 | 编辑文章 | `make edit Q="slug/标题片段"` | 按 slug、完整标题或部分标题匹配并打开 `index.md` |
 | 本地预览 | `make run` | 开发服务器（包含草稿） |
 | 开发预览 | `make dev` | 监听 `0.0.0.0:1313` |
 | 生产构建 | `make build` | 输出到 `public/` |
 | 安全校验构建 | `hugo --quiet -d /tmp/hugo-check` | 不污染 `public/`，交付前优先用它 |
-| 下载文章图片 | `make img MD=content/zh/posts/tech/foo/index.md` | 下载网络图片并替换为本地路径 |
+| 下载文章图片 | `make img MD=content/zh/posts/technology/tools/foo/index.md` | 下载网络图片并替换为本地路径 |
 | 图片命名 | `make img MD=... SLUG=my-article` | 以文章 slug 作为文件名前缀 |
 | 火山翻译 | `make translate TXT="你好"` | zh -> en（火山引擎），用于文章英文文件名 |
 | 部署 | `make deploy` | 备份 + 构建 + 推送；不要擅自执行 |
@@ -50,32 +50,35 @@
 ### 1.1 路径与命名
 
 ```
-content/zh/posts/<板块>/<slug>/index.md
-content/zh/posts/<板块>/<slug>/images/<filename>.png
+content/zh/posts/<一级分类>/<二级分类>/<slug>/index.md
+content/zh/posts/<一级分类>/<二级分类>/<slug>/images/<filename>.png
 ```
 
 - 新文章统一使用 Page Bundle：文章目录名就是 URL 中的 `:filename`。
-- 板块目录固定为 10 类：`tech`（技术）、`programming`（编程）、`marketing`（商业）、`design`（设计）、`engineering`（工程）、`science`（科学）、`life`（生活）、`notes`（笔记）、`media`（媒体）、`other`（其他）。
+- 采用两级主题分类。一级分类：`technology`（技术）、`design`（设计）、`business`（商业）、`science`（科学）、`education`（教育）、`life`（生活）、`culture`（文化）、`uncategorized`（未分类）。
+- 二级分类见第 8 节；`other` 已废弃，兜底使用 `uncategorized/general`。
 - 目录名使用英文、数字、连字符：`how-to-use-hugo`。
 - 避免空格、中文目录名、特殊符号。中文目录名会导致 URL 被百分号编码，影响传播与分享。
-- 文章 URL 由 `[permalinks] posts = "/post/:year/:month/:filename/"` 决定，**目录名就是 URL 的一部分**。发布后不要随意改目录名；必须改时用 `aliases` 保留旧链接。
+- 文章 URL 由 `[permalinks] posts = "/post/:year/:month/:filename/"` 决定，**文章目录名就是 URL 的一部分**；一级/二级分类目录不进入 URL。发布后不要随意改文章目录名；必须改时用 `aliases` 保留旧链接。
 - 图片放文章目录的 `images/` 下，正文写 `![](images/foo.png)`；不要写 `./images/` 或 `/assets/...`。站点文章已全部迁移为 Page Bundle，不要再新增单文件 `<slug>.md`。
+- 文章类型用 `type` 字段（不是分类）：`article`、`note`、`tutorial`、`review`、`essay`、`news`、`project`、`reference`。
 
 ### 1.2 新建流程
 
 ```bash
 make new
-# 依次输入：标题 -> 摘要 -> 分类 -> 目录 -> 文件名 -> 标签 -> 完整配置
+# 依次输入：标题 -> 摘要 -> 一级分类（上下键）-> 二级分类（上下键，← 返回）-> 文章类型（上下键）-> 文件名 -> 标签 -> 完整配置
 ```
 
 `make new` 会：
 
-- 扫描 `content/zh/posts/*/_index.md` 自动识别板块目录，分类展示使用文章数最多的 10 个，其他目录可从“更多目录”进入；
-- 在 `content/zh/posts/<板块>/<slug>/` 下生成 `index.md`（Page Bundle）；
+- 提供内置的两级分类菜单，用上下方向键选择一级和二级分类，`←` 返回上一级；
+- 用上下方向键选择文章类型，写入 `type` 字段；
+- 在 `content/zh/posts/<一级分类>/<二级分类>/<slug>/` 下生成 `index.md`（Page Bundle）；
 - 调用 Hugo archetype 生成完整 front matter；
 - 使用火山引擎 `TranslateText` 把中文标题翻译成英文，并转为蛇形命名作为默认文件名；密钥缺失或翻译失败时回退为可手动修改的文件名；
 - 根据标题自动推荐已有标签，也可自行输入；
-- 写入 `categories`、`tags`、`series`、`weight`、`description`、`summary`、`keywords`、`cover`、`image`、`images`、`toc`、`comments`、`showShare`、`codeRunners`、`aliases`、`draft`；
+- 写入 `type`、`categories`（中文两级）、`tags`、`series`、`weight`、`description`、`summary`、`keywords`、`cover`、`image`、`images`、`toc`、`comments`、`showShare`、`codeRunners`、`aliases`、`draft`；
 - 创建完成后用 `open` 自动打开文章文件（`NO_OPEN=1` 可关闭）。
 
 已有文章可直接按 slug 或标题片段打开：
@@ -110,7 +113,8 @@ title = '文章标题'
 date = 2026-01-01T10:00:00+08:00
 draft = false
 author = "simons"
-categories = ["技术"]
+type = "article"
+categories = ["技术", "编程"]
 tags = ["Hugo", "写作"]
 description = "一句话说明本文解决什么问题、面向谁、读完能得到什么。"
 +++
@@ -126,8 +130,9 @@ lastmod = 2026-02-01T10:00:00+08:00
 draft = false
 author = "simons"
 
-# 分类与标签
-categories = ["技术"]
+# 分类与标签（中文两级）
+type = "article"
+categories = ["技术", "编程"]
 tags = ["Hugo", "Markdown", "写作"]
 series = "Hugo 建站系列"
 weight = 0
@@ -161,7 +166,8 @@ aliases = ["/post/old-path/"]
 | `lastmod` | datetime | sitemap / 更新时间 | 有实质修改时更新 |
 | `draft` | boolean | `true` 时生产构建不输出 | 未完成保持 `true` |
 | `author` | string | 文章署名 | 默认 `simons` |
-| `categories` | string[] | 分类、列表徽标 | 1 个主分类 |
+| `type` | string | 文章类型（`article`/`note`/`tutorial`/`review`/`essay`/`news`/`project`/`reference`） | 默认 `article`，不要与分类混用 |
+| `categories` | string[] | 分类、列表徽标 | 中文两级，如 `["技术", "编程"]` |
 | `tags` | string[] | 标签、推荐阅读、搜索 | 2–5 个，复用已有标签 |
 | `series` | string | 系列归类 | 多篇连载时使用 |
 | `weight` | int | `> 0` 进入首页“精选文章”，并影响列表排序 | 少用，按顺序给正整数 |
@@ -603,7 +609,7 @@ password = "your-password"
 
 ### 7.3 结构化信息
 
-- `categories`：每篇 1 个主分类。
+- `categories`：每篇固定两个中文值，如 `["技术", "编程"]`；目录用英文 slug，两者通过第 8 节对照表映射。
 - `tags`：2–5 个，覆盖主题词、技术词、场景词；复用已有标签。
 - `series`：多篇连载时设置，便于聚合。
 - `weight > 0`：只给真正需要首页推荐的精选文章；滥用会让首页失去层次。
@@ -634,7 +640,7 @@ password = "your-password"
 
 ## 8. 专题 / 列表页配置
 
-板块首页是 `content/zh/posts/<板块>/_index.md`。需要专题式布局时：
+一级/二级分类首页分别是 `content/zh/posts/<一级分类>/_index.md` 和 `content/zh/posts/<一级分类>/<二级分类>/_index.md`。需要专题式布局时：
 
 ```toml
 +++
@@ -663,6 +669,79 @@ icon = "tools"
 - `cascade` 可把 `series`、`comments` 等参数下发给子文章。
 - 不要在 `_index.md` 里写正文式长文；专题页负责聚合与导航。
 
+### 8.1 两级分类对照表
+
+目录用英文 slug，`categories` 用中文名称；`type` 单独表示文章类型。
+
+| 一级 slug | 一级名称 | 二级 slug | 二级名称 |
+| :--- | :--- | :--- | :--- |
+| `technology` | 技术 | `programming` | 编程 |
+| | | `software-engineering` | 软件工程 |
+| | | `ai-data` | AI 与数据 |
+| | | `security` | 安全 |
+| | | `infrastructure-devops` | 基础设施 |
+| | | `tools` | 工具 |
+| | | `hardware` | 硬件 |
+| | | `open-source` | 开源 |
+| | | `emerging-tech` | 新兴技术 |
+| `design` | 设计 | `ui` | 界面设计 |
+| | | `ux` | 用户体验 |
+| | | `interaction` | 交互设计 |
+| | | `visual` | 视觉 |
+| | | `product-design` | 产品设计 |
+| | | `design-system` | 设计系统 |
+| | | `branding` | 品牌 |
+| | | `design-research` | 设计研究 |
+| `business` | 商业 | `marketing` | 营销 |
+| | | `management` | 管理 |
+| | | `product` | 产品 |
+| | | `startup` | 创业 |
+| | | `growth` | 增长 |
+| | | `strategy` | 战略 |
+| | | `operations` | 运营 |
+| | | `career-organization` | 职业发展 |
+| | | `finance` | 财务 |
+| `science` | 科学 | `research` | 研究 |
+| | | `methodology` | 方法论 |
+| | | `natural-science` | 自然科学 |
+| | | `social-science` | 社会科学 |
+| | | `data-methods` | 数据方法 |
+| | | `academic` | 学术 |
+| `education` | 教育 | `learning` | 学习 |
+| | | `teaching` | 教学 |
+| | | `resources` | 资源 |
+| | | `edtech` | 教育科技 |
+| `life` | 生活 | `health` | 健康 |
+| | | `psychology` | 心理 |
+| | | `personal-growth` | 个人成长 |
+| | | `travel` | 旅行 |
+| | | `food` | 饮食 |
+| | | `lifestyle` | 生活方式 |
+| | | `personal-finance` | 个人财务 |
+| | | `relationships` | 关系 |
+| `culture` | 文化 | `media` | 媒体 |
+| | | `society` | 社会 |
+| | | `reading` | 阅读 |
+| | | `film-tv` | 影视 |
+| | | `art` | 艺术 |
+| | | `games` | 游戏 |
+| | | `history-philosophy` | 历史哲学 |
+| | | `language` | 语言 |
+| `uncategorized` | 未分类 | `general` | 综合 |
+
+文章类型 `type`：
+
+```text
+article     普通文章
+note        短笔记/随笔
+tutorial    教程/How-to
+review      书评/影评/产品评测
+essay       观点/评论
+news        动态/新闻
+project     项目/作品展示
+reference   资源/清单/参考
+```
+
 ---
 
 ## 9. 图片与资源规范
@@ -670,7 +749,7 @@ icon = "tools"
 ### 9.1 下载网络图片
 
 ```bash
-make img MD=content/zh/posts/tech/foo/index.md
+make img MD=content/zh/posts/technology/tools/foo/index.md
 ```
 
 默认行为：
@@ -682,7 +761,7 @@ make img MD=content/zh/posts/tech/foo/index.md
 指定前缀：
 
 ```bash
-make img MD=content/zh/posts/tech/foo/index.md SLUG=my-article
+make img MD=content/zh/posts/technology/tools/foo/index.md SLUG=my-article
 ```
 
 ### 9.2 存储位置
@@ -697,7 +776,7 @@ make img MD=content/zh/posts/tech/foo/index.md SLUG=my-article
 Page bundle 示例：
 
 ```
-content/zh/posts/tech/my-article/
+content/zh/posts/technology/tools/my-article/
 ├── index.md
 └── images/
     └── diagram.png
