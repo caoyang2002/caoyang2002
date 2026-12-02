@@ -108,14 +108,14 @@ CATEGORIES = {
 }
 
 ARTICLE_TYPES = [
-    ("article", "普通文章"),
-    ("note", "短笔记/随笔"),
-    ("tutorial", "教程/How-to"),
-    ("review", "书评/影评/产品评测"),
-    ("essay", "观点/评论"),
-    ("news", "动态/新闻"),
-    ("project", "项目/作品展示"),
-    ("reference", "资源/清单/参考"),
+    ("article", "普通文章", "默认文章"),
+    ("note", "短笔记/随笔", "简短记录、随笔"),
+    ("tutorial", "教程/How-to", "操作步骤、教程"),
+    ("review", "书评/影评/产品评测", "评价与体验"),
+    ("essay", "观点/评论", "观点、评论文章"),
+    ("news", "动态/新闻", "动态、新闻"),
+    ("project", "项目/作品展示", "项目、作品展示"),
+    ("reference", "资源/清单/参考", "资源、清单、参考"),
 ]
 
 # common abbreviations -> canonical existing tag
@@ -239,7 +239,8 @@ def read_key():
 
 
 def select_menu(title, items, default=0, allow_back=False):
-    """Arrow-key menu. items: list of (value, label, description)."""
+    """Arrow-key menu. items: list of (value, label[, description])."""
+    items = [it if len(it) == 3 else (it[0], it[1], "") for it in items]
     hint = "↑/↓ 选择，Enter 确认"
     if allow_back:
         hint += "，← 返回"
