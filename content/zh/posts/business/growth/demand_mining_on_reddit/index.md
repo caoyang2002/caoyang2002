@@ -66,7 +66,7 @@ aliases = []
 - **示例**：subreddit:BuyItForLife "coffee grinder"
 - **避坑铁律**：冒号后紧贴社区英文名，**严禁添加 `r/` 或空格**（错误：subreddit:r/BuyItForLife；正确：subreddit:BuyItForLife）。
 
-![划定战场边界](image/edge.png)
+![划定战场边界](images/edge.png)
 
 **② `title:[关键词]` —— 锁定核心意图与强情绪**
 
