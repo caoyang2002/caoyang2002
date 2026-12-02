@@ -191,6 +191,7 @@ aliases = ["/post/old-path/"]
   - 想让列表/分享卡片好看：写 `description`；
   - 想精确控制搜索引擎摘要：再写 `summary`，或保证正文第一段就是有效摘要。
 - `showToc`、`showAuthor`、`showReadingTime`、`autoCollapseToc` 等字段在当前主题中**未被读取**，不要依赖它们实现功能。
+- `type` 是 Hugo 保留字段，会覆盖内容类型。站点 `params.mainSections` 已包含 8 种文章类型，搜索索引由项目级 `layouts/_default/index.json` 按 `Section = "posts"` 生成；新增文章类型时需同步 `mainSections`。
 - 标签请先用 `make new` 的自动补全，避免出现 `JS` / `JavaScript` / `js` 三份。
 
 ---
