@@ -273,7 +273,7 @@ postgresql://postgres:password@db.project.supabase.co:5432/postgres
 
    
 
-   ```
+   ```bash
    bun run scripts/keep-alive.ts
    ```
 
@@ -281,7 +281,7 @@ postgresql://postgres:password@db.project.supabase.co:5432/postgres
 
    
 
-   ```
+   ```bash
    gh workflow run keep-alive.yml
    ```
 
@@ -289,15 +289,13 @@ postgresql://postgres:password@db.project.supabase.co:5432/postgres
 
    
 
-   ```
+   ```bash
    gh run list --workflow=keep-alive.yml
    ```
 
 ## 运行效果 
 
 成功运行后，你会看到类似的日志：
-
-
 
 ```
 [2025-08-03T02:16:26.667Z] 开始执行保活任务
