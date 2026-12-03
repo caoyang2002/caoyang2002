@@ -282,10 +282,10 @@ value = "caoyang2002"
 url = "https://github.com/caoyang2002"
 
 [[contacts]]
-name = "微信"
-icon = "fa-weixin"
-value = "simons1768"
-qr = "/images/contact/WeChatQR.JPG"
+name = "X"
+icon = "fa-x-twitter"
+value = "@reggiesimons"
+url = "https://x.com/reggiesimons"
 
 [[contacts]]
 name = "Telegram"
