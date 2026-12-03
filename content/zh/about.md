@@ -291,5 +291,5 @@ qr = "/images/contact/WeChatQR.JPG"
 name = "Telegram"
 icon = "fa-telegram"
 value = "@Simons_Reggie"
-# url = ""
+url = "https://t.me/Simons_Reggie"
 +++
