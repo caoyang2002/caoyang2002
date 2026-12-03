@@ -288,8 +288,8 @@ value = "simons1768"
 qr = "/images/contact/WeChatQR.JPG"
 
 [[contacts]]
-name = "电话"
-icon = "fa-phone"
-value = "176-2835-6759"
-url = "tel:17628356759"
+name = "Telegram"
+icon = "fa-telegram"
+value = "reggiesimons"
+# url = ""
 +++

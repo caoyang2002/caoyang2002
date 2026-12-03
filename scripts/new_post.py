@@ -29,6 +29,7 @@ import subprocess
 import shutil
 import difflib
 import unicodedata
+from datetime import datetime
 from collections import Counter
 from pathlib import Path
 
@@ -346,6 +347,26 @@ def set_raw(block, key, value, yaml=False):
     if pat.search(block):
         return pat.sub(line, block, count=1)
     return line + "\n" + block
+
+
+def dedupe_keys(block):
+    """Drop duplicate top-level front matter keys, keeping the first one.
+
+    Older front matter occasionally had the same key twice (for example an
+    empty ``description`` appended after a real one). Hugo refuses to build
+    such a page, so normalize before writing.
+    """
+    seen = set()
+    out = []
+    for line in block.splitlines():
+        m = re.match(r"^\s*([A-Za-z0-9_]+)\s*[:=]", line)
+        if m:
+            key = m.group(1)
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append(line)
+    return "\n".join(out) + ("\n" if block.endswith("\n") else "")
 
 
 def read_title(path):
@@ -721,23 +742,39 @@ def main():
         print("已取消")
         return 1
 
-    # 8. 创建（使用 Hugo archetype 生成，再写入完整配置）
+    # 8. 创建（优先使用 Hugo archetype；若站点已有坏文章导致整站构建失败，
+    #    则用内置 front matter 兜底，避免无关错误阻塞新文章创建）
     rel = f"content/zh/posts/{folder}/{name}/index.md"
+    path = ROOT / rel
+    build_ok = False
+    build_output = ""
     try:
         res = subprocess.run(
             ["hugo", "new", rel],
             text=True,
             capture_output=True,
         )
+        build_ok = res.returncode == 0
+        build_output = (res.stderr or res.stdout).strip()
     except FileNotFoundError:
-        print(f"{RED}未找到 hugo 命令{NC}")
-        return 1
-    if res.returncode != 0:
-        print(f"{RED}hugo new 失败：{NC}")
-        print((res.stderr or res.stdout).strip())
-        return 1
+        build_output = "未找到 hugo 命令"
 
-    path = ROOT / rel
+    if not build_ok:
+        print(f"{YELLOW}hugo new 未成功，已改用内置模板继续创建。{NC}")
+        if build_output:
+            print(f"{DIM}{build_output}{NC}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        now = datetime.now().astimezone().isoformat(timespec="seconds")
+        path.write_text(
+            "+++\n"
+            f"title = {json.dumps(title, ensure_ascii=False)}\n"
+            f"date = {now}\n"
+            "draft = false\n"
+            'author = "simons"\n'
+            "+++\n",
+            encoding="utf-8",
+        )
+
     txt = path.read_text(encoding="utf-8")
     parts = split_front_matter(txt)
     if not parts:
@@ -763,6 +800,7 @@ def main():
     block = set_raw(block, "showShare", str(show_share).lower(), yaml)
     block = set_raw(block, "codeRunners", str(code_runners).lower(), yaml)
     block = set_raw(block, "draft", str(draft).lower(), yaml)
+    block = dedupe_keys(block)
     new_txt = delim + "\n" + block.strip("\n") + "\n" + delim + tail
     path.write_text(new_txt, encoding="utf-8")
 

@@ -9,7 +9,6 @@ categories = ["技术", "工具"]
 tags = ["supabase"]
 series = ""
 weight = 0
-description = ""
 summary = ""
 keywords = []
 cover = ""
