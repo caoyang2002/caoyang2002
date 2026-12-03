@@ -19,7 +19,6 @@ comments = true
 showShare = true
 codeRunners = false
 aliases = []
-
 +++
 
 2002经济学家Nick Feltovich 和Rick Harbaugh合作，着手回答一个简单的问题：“为什么聪明的孩子在学校不是举手最多的？”
