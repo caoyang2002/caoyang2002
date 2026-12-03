@@ -290,6 +290,6 @@ qr = "/images/contact/WeChatQR.JPG"
 [[contacts]]
 name = "Telegram"
 icon = "fa-telegram"
-value = "reggiesimons"
+value = "@Simons_Reggie"
 # url = ""
 +++
