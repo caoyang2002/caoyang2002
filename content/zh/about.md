@@ -283,7 +283,7 @@ url = "https://github.com/caoyang2002"
 
 [[contacts]]
 name = "X"
-icon = "fa-x-twitter"
+icon = "fa-twitter"
 value = "@reggiesimons"
 url = "https://x.com/reggiesimons"
 
