@@ -1,0 +1,859 @@
+{{- $lang := .Params.ui_lang | default "zh" -}}
+{{- $ui := index site.Data.about.i18n $lang -}}
+{{- if not $ui }}{{ $ui = index site.Data.about.i18n "zh" }}{{ end -}}
+{{- $htmlLang := $ui.html_lang -}}
+{{- $otherLang := cond (eq $lang "en") "zh" "en" -}}
+{{- $zhURL := "" -}}
+{{- $enURL := "" -}}
+{{- range site.AllPages -}}
+  {{- if eq .Layout "about" -}}
+    {{- if eq (.Params.ui_lang | default "zh") "en" -}}
+      {{- $enURL = .RelPermalink -}}
+    {{- else -}}
+      {{- $zhURL = .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $altURL := cond (eq $lang "en") $zhURL $enURL -}}
+{{- $altHrefLang := cond (eq $otherLang "en") "en" "zh-CN" -}}
+<!doctype html>
+<html lang="{{ $htmlLang }}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="{{ with .Params.bio }}{{ . }}{{ else }}{{ .Site.Params.subtitle | default .Site.Title }}{{ end }}" />
+    <title>{{ .Title }} | {{ .Site.Title }}</title>
+    {{ if and $zhURL $enURL }}
+    <link rel="alternate" hreflang="zh-CN" href="{{ $zhURL | absURL }}" />
+    <link rel="alternate" hreflang="en" href="{{ $enURL | absURL }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ $zhURL | absURL }}" />
+    {{ end }}
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("dark");
+                var isDark = saved === null
+                    ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                    : saved === "true";
+                var root = document.documentElement;
+                root.classList.toggle("dark", isDark);
+                root.classList.toggle("light", !isDark);
+                root.setAttribute("data-theme", isDark ? "dark" : "light");
+                root.style.colorScheme = isDark ? "dark" : "light";
+            } catch (e) {}
+        })();
+    </script>
+
+    {{ with .Site.Params.favicon }}
+    <link rel="icon" href="{{ . | relURL }}" />
+    {{ end }}
+
+    <!-- Font Awesome（技能 / 联系方式图标仍由数据驱动，本地资源） -->
+    <link rel="stylesheet" href="{{ "css/vendor/fontawesome4/font-awesome.min.css" | relURL }}" />
+
+    <!-- 模块化CSS：swiss.css（基础/主题/导航）→ swiss-scenes.css（场景）→ work-section.css（作品弹层） -->
+    {{ $swiss := resources.Get "css/about/swiss.css" }}
+    {{ $scenes := resources.Get "css/about/swiss-scenes.css" }}
+    {{ $work := resources.Get "css/about/work-section.css" }}
+    {{ $extra := resources.Get "css/about/extra.css" }}
+    {{ $print := resources.Get "css/about/print.css" }}
+    {{ $hero := resources.Get "css/about/hero.css" }}
+      {{ $contact := resources.Get "css/about/contact.css" }}
+    {{ $langCSS := resources.Get "css/about/lang-switch.css" }}
+    {{ $css := slice $swiss $scenes $work $extra $hero $contact $langCSS | resources.Concat "css/about-bundle.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+    <link rel="stylesheet" href="{{ $print.RelPermalink }}" media="print">
+    <style>.print-only{display:none}</style>
+
+    {{ if .Params.avatar }}
+    <link rel="preload" href="{{ .Params.avatar | relURL }}" as="image" />
+    {{ end }}
+</head>
+{{ $hasSelfEval := gt (len .Params.self_eval) 0 }}
+{{ $hasSkills := gt (len .Params.skills) 0 }}
+{{ $hasExp := gt (len .Params.experiences) 0 }}
+{{ $hasProj := gt (len .Params.experiences) 0 }}
+{{ $hasWorks := gt (len .Params.projects) 0 }}
+{{ $hasContact := gt (len .Params.contacts) 0 }}
+{{ $hasEdu := gt (len .Params.education) 0 }}
+{{ $hasHonors := or (gt (len .Params.awards) 0) (gt (len .Params.certificates) 0) }}
+{{ $hasOS := gt (len .Params.opensource) 0 }}
+
+{{/* 姓名：优先用 name，没有则退回页面 title；nickname 作为副标 */}}
+{{ $name := .Params.name | default .Title }}
+
+{{/* 个人信息条：求职状态 / 期望城市 / 期望薪资 / 出生年月 / 性别 / 现居 / 网站 */}}
+{{ $facts := slice }}
+{{ with .Params.job_status }}{{ $facts = $facts | append (dict "k" $ui.facts.job_status "v" .) }}{{ end }}
+{{ with .Params.expected_city }}{{ $facts = $facts | append (dict "k" $ui.facts.expected_city "v" .) }}{{ end }}
+{{ with .Params.expected_salary }}{{ $facts = $facts | append (dict "k" $ui.facts.expected_salary "v" .) }}{{ end }}
+{{ with .Params.birth }}{{ $facts = $facts | append (dict "k" $ui.facts.birth "v" .) }}{{ end }}
+{{ with .Params.gender }}{{ $facts = $facts | append (dict "k" $ui.facts.gender "v" .) }}{{ end }}
+{{ with .Params.address }}{{ $facts = $facts | append (dict "k" $ui.facts.address "v" .) }}{{ end }}
+{{ with .Params.website }}{{ $facts = $facts | append (dict "k" $ui.facts.website "v" (. | replaceRE "^https?://" "" | strings.TrimSuffix "/") "url" .) }}{{ end }}
+
+{{/* 目录：id / 桌面名称 / 移动端短名称（文案见 data/about/i18n.yaml） */}}
+{{ $nav := slice }}
+{{ $aboutNav := index $ui.sections "about" }}
+{{ $nav = $nav | append (dict "id" "about" "label" $aboutNav.nav "short" $aboutNav.nav_short) }}
+{{ if $hasSelfEval }}{{ $s := index $ui.sections "self_eval" }}{{ $nav = $nav | append (dict "id" "self_eval" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasSkills }}{{ $s := index $ui.sections "skills" }}{{ $nav = $nav | append (dict "id" "skills" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasExp }}{{ $s := index $ui.sections "experience" }}{{ $nav = $nav | append (dict "id" "experience" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasProj }}{{ $s := index $ui.sections "projects" }}{{ $nav = $nav | append (dict "id" "projects" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasWorks }}{{ $s := index $ui.sections "works" }}{{ $nav = $nav | append (dict "id" "works" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasOS }}{{ $s := index $ui.sections "opensource" }}{{ $nav = $nav | append (dict "id" "opensource" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasEdu }}{{ $s := index $ui.sections "education" }}{{ $nav = $nav | append (dict "id" "education" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasHonors }}{{ $s := index $ui.sections "honors" }}{{ $nav = $nav | append (dict "id" "honors" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+{{ if $hasContact }}{{ $s := index $ui.sections "contact" }}{{ $nav = $nav | append (dict "id" "contact" "label" $s.nav "short" $s.nav_short) }}{{ end }}
+
+{{/* 首屏「下滑」提示指向第一个后续场景 */}}
+{{ $hintTarget := "" }}
+{{ if gt (len $nav) 1 }}{{ $hintTarget = (index $nav 1).id }}{{ end }}
+
+{{ $grid := safeHTML `<div class="swiss-cols" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>` }}
+{{ $n := 0 }}
+
+<body>
+    <!-- 整页滚动进度线（差值混合：在纸白/墨黑/蓝面上都可见） -->
+    <div class="scroll-rule" aria-hidden="true"><span></span></div>
+
+    <!-- ========================================
+         主内容层：右侧让出 --rail 宽度给固定目录，场景不会被目录覆盖
+         每个 .scene 是一条高轨道，内部 .scene-stage 用 sticky 钉在屏幕上
+         ======================================== -->
+    <main class="layer-content">
+
+<!-- ==================================== 01 关于 · 首屏：头像 + 标题 + 介绍 + 下滑提示 ==================================== -->
+        {{ $n = add $n 1 }}
+        <section class="scene scene-hero {{ if not .Params.avatar }}scene-hero--no-avatar{{ end }}" id="about" data-scene="about" data-type="hero" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                {{ $s := index $ui.sections "about" }}
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="hero-body">
+                            {{ if .Params.avatar }}
+                            <div class="avatar hero-item" style="--i:0">
+                                <img src="{{ .Params.avatar | relURL }}" alt="{{ $name }}{{ $ui.avatar_alt }}" width="140" height="140" fetchpriority="high" />
+                            </div>
+                            {{ end }}
+                            <h1 class="hero-title hero-item" style="--i:1">{{ $name }}
+                                {{ if and .Params.nickname (ne .Params.nickname $name) }}
+                                    <small class="hero-nick">{{ .Params.nickname }}</small>
+                                {{ end }}
+                            </h1>
+                            {{ with .Params.job_intent }}
+                            <p class="hero-intent hero-item" style="--i:2">{{ . }}</p>
+                            {{ end }}
+                            {{ with .Params.bio }}
+                            <p class="hero-bio hero-item" style="--i:3">{{ . }}</p>
+                            {{ end }}
+                        </div>
+
+                        {{ with $facts }}
+                        <ul class="hero-facts">
+                            {{ range . }}
+                            <li>
+                                <span class="hero-facts__k">{{ .k }}</span>
+                                {{ if .url }}
+                                <a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .v }}</a>
+                                {{ else }}
+                                <span class="hero-facts__v">{{ .v }}</span>
+                                {{ end }}
+                            </li>
+                            {{ end }}
+                        </ul>
+                        {{ end }}
+
+                        <!-- 仅导出 PDF 时显示：联系方式放在简历顶部，替代底部「联系我」场景 -->
+                        {{ with .Params.contacts }}
+                        <ul class="print-only print-contacts">
+                            {{ range . }}<li>{{ with .name }}<span class="pc-k">{{ . }}</span>{{ end }}{{ .value }}</li>{{ end }}
+                        </ul>
+                        {{ end }}
+                    </div>
+                </div>
+
+                {{ if $hintTarget }}
+                <a class="scroll-hint" href="#{{ $hintTarget }}" data-jump="{{ $hintTarget }}" data-scroll-hint aria-label="{{ $ui.scroll_hint_aria }}">
+                    <span class="scroll-hint__zh">{{ $ui.scroll_hint }}</span>
+                    <span class="scroll-hint__track" aria-hidden="true"></span>
+                    <span class="scroll-hint__en">{{ $ui.scroll_hint_alt }}</span>
+                </a>
+                {{ end }}
+            </div>
+        </section>
+
+<!-- ==================================== 02 自我评价：编号列表逐条擦入 ==================================== -->
+        {{ if $hasSelfEval }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-self_eval" id="self_eval" data-scene="self_eval" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "self_eval" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <ol class="self_eval-list">
+                            {{ range $i, $item := .Params.self_eval }}
+                            <li class="self_eval-item" data-reveal="up">
+                                <span class="self_eval-index" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+                                <p>{{ $item.text }}</p>
+                            </li>
+                            {{ end }}
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 03 技能：标题放大淡出 → 技能项擦入 ==================================== -->
+        {{ if $hasSkills }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-skills" id="skills" data-scene="skills" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "skills" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="grid skills-grid skills-grid--{{ if gt (len .Params.skills) 4 }}3{{ else }}2{{ end }}">
+                            {{ range .Params.skills }}
+                            <article class="skill-item" data-reveal="up">
+                              <div class="skill-icon">
+                                <i class="fa {{ .icon }}" aria-hidden="true"></i>
+                              </div>
+                              <h3 class="skill-name">{{ .name }}</h3>
+
+                              {{ with .level }}
+                                {{ $lv := . }}
+                                {{ if lt $lv 0 }}{{ $lv = 0 }}{{ end }}
+                                {{ if gt $lv 10 }}{{ $lv = 10 }}{{ end }}
+
+                                {{ $bar := "" }}
+                                {{ range $i := seq 1 10 }}
+                                  {{ if le $i $lv }}
+                                    {{ $bar = printf "%s▰" $bar }}
+                                  {{ else }}
+                                    {{ $bar = printf "%s▱" $bar }}
+                                  {{ end }}
+                                {{ end }}
+
+                                {{ $text := index $ui.skill_levels $lv }}
+
+                                <p class="skill-level" aria-label="{{ $text }}">{{ $bar }}｜{{ $text }}</p>
+                              {{ end }}
+
+                              <p class="skill-desc">{{ .description }}</p>
+                              <div class="skill-tags">
+                                {{ range .tags }}<span class="tag">{{ . }}</span>{{ end }}
+                              </div>
+                            </article>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 04 工作经验：标题放大淡出 → 时间轴行从左向右擦入 ==================================== -->
+        {{ if $hasExp }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-experience" id="experience" data-scene="experience" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "experience" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="exp-list">
+                            {{ range .Params.experiences }}
+                            <article class="exp-item" data-reveal="right">
+                                <p class="exp-period">{{ .period }}</p>
+                                <div class="exp-main">
+                                    <h3 class="exp-company">{{ .title }}{{ with .company }} | {{ . }}{{ end }}</h3>
+                                    {{ with .details }}
+                                    <ul class="exp-details">
+                                        {{ range . }}<li>{{ . }}</li>{{ end }}
+                                    </ul>
+                                    {{ end }}
+                                </div>
+                            </article>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 04 项目：标题放大淡出 → 项目卡自下而上擦入 ==================================== -->
+        {{ if $hasProj }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-projects" id="projects" data-scene="projects" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "projects" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="grid proj-grid">
+                            {{ range $i, $p := .Params.experiences }}
+                            <article class="proj-card" data-reveal="up">
+                                <span class="proj-index">{{ printf "%02d" (add $i 1) }}</span>
+                                <h3 class="proj-title">{{ $p.title }}{{ with $p.company }} | {{ . }}{{ end }}</h3>
+                                {{ with $p.period }}<p class="proj-period">{{ . }}</p>{{ end }}
+                                {{ with $p.details }}
+                                <ul class="exp-details">
+                                    {{ range . }}<li>{{ . }}</li>{{ end }}
+                                </ul>
+                                {{ end }}
+                            </article>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 04 作品展示：标题放大淡出，同时背景纸白 → 墨黑，卡片逐张擦入 ==================================== -->
+        {{ if $hasWorks }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-works" id="works" data-scene="works" data-tone="ink">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "works" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="works-container">
+                            {{ range $i, $p := .Params.projects }}
+                            {{ $star := $p.star | default dict }}
+                            <div class="work-item" data-reveal="up">
+                                {{ with $p.svg }}<div class="work-svg icon-wrapper">{{ . | safeHTML }}</div>{{ end }}
+                                <h3 class="work-name">{{ $p.name }}</h3>
+                                {{ with $p.url }}<a class="print-only work-print__url" href="{{ . }}">{{ . | replaceRE "^https?://" "" | strings.TrimSuffix "/" }}</a>{{ end }}
+                                <p class="work-desc">{{ $p.desc }}</p>
+                                <div class="work-tags">{{ range $p.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+
+                                <!-- 仅导出 PDF 时显示：STAR 摘要 -->
+                                {{ if or $star.situation $star.task $star.action $star.result }}
+                                <dl class="print-only work-print__star">
+                                    {{ with $star.situation }}<dt>{{ $ui.star.situation }}</dt><dd>{{ . }}</dd>{{ end }}
+                                    {{ with $star.task }}<dt>{{ $ui.star.task }}</dt><dd>{{ . }}</dd>{{ end }}
+                                    {{ with $star.action }}<dt>{{ $ui.star.action }}</dt><dd>{{ . }}</dd>{{ end }}
+                                    {{ with $star.result }}<dt class="is-result">{{ $ui.star.result }}</dt><dd class="is-result">{{ . }}</dd>{{ end }}
+                                </dl>
+                                {{ end }}
+
+                                <button type="button" class="work-detail-btn"
+                                        data-index="{{ $i }}"
+                                        data-name="{{ $p.name }}"
+                                        {{ with $p.cover }}data-cover="{{ . | relURL }}"{{ end }}
+                                        data-url="{{ $p.url }}"
+                                        data-intro="{{ $p.intro }}"
+                                        data-situation="{{ $star.situation }}"
+                                        data-task="{{ $star.task }}"
+                                        data-star-action="{{ $star.action }}"
+                                        data-result="{{ $star.result }}">
+                                    {{ $ui.detail_btn }}
+                                </button>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+
+
+
+
+<!-- ==================================== 开源项目：链接卡片 ==================================== -->
+        {{ if $hasOS }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-opensource" id="opensource" data-scene="opensource" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "opensource" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="os-grid">
+                            {{ range .Params.opensource }}
+                            <a class="os-item" href="{{ .url }}" target="_blank" rel="noopener noreferrer" data-reveal="up">
+                                <h3 class="os-name">{{ .name }}</h3>
+                                <p class="os-desc">{{ .desc }}</p>
+                                <span class="os-url">{{ .url | replaceRE "^https?://" "" | strings.TrimSuffix "/" }}</span>
+                            </a>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 教育背景：沿用经历的时间轴版式 ==================================== -->
+        {{ if $hasEdu }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-education" id="education" data-scene="education" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "education" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="exp-list edu-list">
+                            {{ range .Params.education }}
+                            <article class="exp-item" data-reveal="right">
+                                <p class="exp-period">{{ .period }}</p>
+                                <div class="exp-main">
+                                    <h3 class="exp-company">{{ .school }}{{ with .major }} | {{ . }}{{ end }}{{ with .degree }}<span class="edu-degree">{{ . }}</span>{{ end }}{{ with .rank }}<span class="edu-rank">{{ . }}</span>{{ end }}</h3>
+                                    {{ with .details }}
+                                    <ul class="exp-details">
+                                        {{ range . }}<li>{{ . }}</li>{{ end }}
+                                    </ul>
+                                    {{ end }}
+                                </div>
+                            </article>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+
+<!-- ==================================== 荣誉证书：奖项 + 证书两栏 ==================================== -->
+        {{ if $hasHonors }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-honors" id="honors" data-scene="honors" data-tone="paper">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "honors" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="honor-groups">
+                            {{ with .Params.awards }}
+                            <div class="honor-group" data-reveal="up">
+                                <h3 class="honor-heading">{{ $ui.honors.awards }}</h3>
+                                <ul class="honor-list">
+                                    {{ range . }}
+                                    <li class="honor-item">
+                                        <span class="honor-name">{{ .name }}</span>
+                                        <span class="honor-meta">{{ .period }}</span>
+                                    </li>
+                                    {{ end }}
+                                </ul>
+                            </div>
+                            {{ end }}
+                            {{ with .Params.certificates }}
+                            <div class="honor-group" data-reveal="up">
+                                <h3 class="honor-heading">{{ $ui.honors.certificates }}</h3>
+                                <ul class="honor-list">
+                                    {{ range . }}
+                                    <li class="honor-item">
+                                        <span class="honor-name">{{ .name }}{{ with .score }}<span class="honor-score">{{ . }}</span>{{ end }}</span>
+                                        <span class="honor-meta">{{ .date }}</span>
+                                    </li>
+                                    {{ end }}
+                                </ul>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+<!-- ==================================== 06 联系信息：整块蓝面，标题放大淡出 → 联系行擦入 ==================================== -->
+        {{ if $hasContact }}
+        {{ $n = add $n 1 }}
+        <section class="scene scene-contact" id="contact" data-scene="contact" data-tone="blue">
+            <div class="scene-stage">
+                {{ $grid }}
+
+                <header class="swiss-label swiss-label--float">
+                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
+                    {{ $s := index $ui.sections "contact" }}
+                    <span class="swiss-label__zh">{{ $s.chip }}</span>
+                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
+                </header>
+
+                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
+
+                <div class="scene-viewport">
+                    <div class="scene-body">
+                        <div class="grid">
+                            <div class="contact-logo">
+                                {{ if .Params.avatar }}
+                                {{ $avatar := .Params.avatar }}
+                                {{ $src := cond (strings.HasPrefix $avatar "http") $avatar ($avatar | relURL) }}
+                                <div class="contact-avatar" data-reveal="right" style="--i:0">
+                                    <img src="{{ $src }}"
+                                         alt="{{ $name }}"
+                                         width="440" height="440"
+                                         loading="eager"
+                                         decoding="async"
+                                         fetchpriority="high"
+                                         class="contact-img" />
+                                    <div class="contact-info">
+                                        <h2 class="contact-name">{{ $name }}</h2>
+                                        {{ with .Params.motto }}
+                                        <p class="contact-motto">{{ . }}</p>
+                                        {{ end }}
+                                    </div>
+                                </div>
+                                {{ else }}
+                                <!-- 没头像时也显示介绍 -->
+                                <div class="contact-avatar" data-reveal="right" style="--i:0">
+                                    <div class="contact-info">
+                                        <h2 class="contact-name">{{ $name }}</h2>
+                                        {{ with .Params.motto }}
+                                        <p class="contact-motto">{{ . }}</p>
+                                        {{ end }}
+                                    </div>
+                                </div>
+                                {{ end }}
+                            </div>
+                            <!-- 联系方式容器 -->
+                            <div class="contact-container">
+                                {{ range .Params.contacts }}
+                                    {{ if .qr }}
+                                    <!-- 点击展开二维码 -->
+                                    <div class="contact-item contact-item--qr"
+                                         data-reveal="right"
+                                         data-qr="{{ .qr | relURL }}"
+                                         data-name="{{ .name }}"
+                                         {{ with .name }}title="{{ . }}"{{ end }}
+                                         role="button"
+                                         tabindex="0"
+                                         aria-haspopup="dialog">
+                                        <div class="contact-icon">
+                                            <i class="fa {{ .icon }}" aria-hidden="true"></i>
+                                        </div>
+                                        <span class="contact-value">{{ .value }}</span>
+                                    </div>
+                                    {{ else }}
+                                    <!-- 普通链接（电话、邮箱等） -->
+                                    <a href="{{ .url }}"
+                                       {{ if strings.HasPrefix .url "http" }}target="_blank" rel="noopener noreferrer"{{ end }}
+                                       {{ with .name }}title="{{ . }}"{{ end }}
+                                       class="contact-item" data-reveal="right">
+                                        <div class="contact-icon">
+                                            <i class="fa {{ .icon }}" aria-hidden="true"></i>
+                                        </div>
+                                        <span class="contact-value">{{ .value }}</span>
+                                    </a>
+                                    {{ end }}
+                                {{ end }}
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scene-meta" aria-hidden="true">
+                    <span>{{ $s.meta }}</span>
+                    <span><span data-scene-progress>000</span> / 100</span>
+                </div>
+            </div>
+        </section>
+        {{ end }}
+    </main>
+
+<!-- ======================================== 导航层：桌面端是固定在右侧的独立侧栏，移动端是底部导航条 ======================================== -->
+    <div class="layer-nav">
+        <nav class="nav-desktop" aria-label="{{ $ui.nav_aria }}">
+            <div class="nav-head" aria-hidden="true">
+                <span class="nav-head__zh">{{ $ui.nav_head }}</span>
+                <span class="nav-head__en">{{ $ui.nav_head_alt }}</span>
+            </div>
+
+            <div class="nav-lang" role="group" aria-label="{{ $ui.lang_group }}">
+                {{ if $zhURL }}
+                <a class="nav-lang__opt{{ if eq $lang "zh" }} is-active{{ end }}"
+                   href="{{ $zhURL }}" hreflang="zh-CN" lang="zh-CN"
+                   {{ if eq $lang "zh" }}aria-current="true"{{ end }}>中文</a>
+                {{ end }}
+                {{ if $enURL }}
+                <a class="nav-lang__opt{{ if eq $lang "en" }} is-active{{ end }}"
+                   href="{{ $enURL }}" hreflang="en" lang="en"
+                   {{ if eq $lang "en" }}aria-current="true"{{ end }}>EN</a>
+                {{ end }}
+            </div>
+
+            <div class="nav-list">
+                {{ range $i, $item := $nav }}
+                <a href="#{{ $item.id }}" class="nav-item{{ if eq $i 0 }} active{{ end }}" data-section="{{ $item.id }}" aria-label="{{ $item.label }}"{{ if eq $i 0 }} aria-current="location"{{ end }}>
+                    <span class="nav-num" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+                    <span class="nav-label">{{ $item.label }}</span>
+                    <span class="nav-mark" aria-hidden="true"></span>
+                </a>
+                {{ end }}
+            </div>
+
+            <div class="nav-divider" role="separator">
+                <span>{{ $ui.actions_head }}</span>
+            </div>
+
+            <div class="nav-actions">
+                {{ if $hasWorks }}
+                <a href="#works" class="nav-action" aria-label="{{ $ui.browse_works }}">
+                    <span>{{ $ui.browse_works }}</span>
+                    <span class="nav-action__arrow" aria-hidden="true"><svg t="1792402004058" class="icon" viewBox="0 0 1078 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="12457" width="16" height="16"><path d="M531.928769 36.576183c14.116501 0 27.647862 5.485687 37.631812 15.213638A51.3826 51.3826 0 0 1 585.139931 88.543923v883.488154a51.3826 51.3826 0 0 1-15.57935 36.754102A53.832874 53.832874 0 0 1 531.928769 1023.999817h-159.578631c-29.384996 0-53.211163-23.259312-53.211162-51.96774V88.543923c0-28.708428 23.826167-51.96774 53.211162-51.96774h159.578631z m-154.988939 55.442008v291.600828h153.69066V92.018191h-153.69066z m22.01589 516.221419v285.840857h26.605581V608.23961h-26.605581z m79.798458 0v363.792467h26.587295V608.23961h-26.587295zM53.192877 36.576183h186.184212C268.762085 36.576183 292.569966 59.835495 292.569966 88.543923v883.488154C292.569966 1000.740505 268.762085 1023.999817 239.358803 1023.999817H53.211163C23.789595 1023.999817 0 1000.740505 0 972.032077V88.543923C0 59.835495 23.807881 36.576183 53.211163 36.576183z m26.605581 51.96774c-7.05825 0-13.823931 2.742843-18.815906 7.606819a25.6913 25.6913 0 0 0-7.789675 18.377051v831.520414c0 6.89368 2.7977 13.49479 7.789675 18.377051 4.991975 4.863976 11.757655 7.606819 18.815906 7.606819h132.97305c14.701641 0 26.605581-11.629656 26.605581-25.98387V114.527793c0-14.354214-11.90394-25.965584-26.605581-25.965584H79.798458z" fill="#000000" p-id="12458"></path><path d="M109.713737 164.575543h73.142492v211.857226H109.713737V164.575543z m0 450.192035h24.374735v211.875512H109.713737V614.767578z m48.767756 0H182.856229V932.571703H158.481493V614.767578zM605.674686 48.900693L782.624658 1.778643a52.607737 52.607737 0 0 1 39.734659 5.193116 52.077454 52.077454 0 0 1 24.393021 31.597557l230.30742 854.487156c3.602268 13.348505 1.718849 27.556434-5.229689 39.515231a52.296881 52.296881 0 0 1-31.798698 24.246736L863.081399 1003.940489a52.607737 52.607737 0 0 1-39.734659-5.193117 52.077454 52.077454 0 0 1-24.39302-31.597556L568.6463 112.644374A51.766598 51.766598 0 0 1 573.875988 73.147429a52.296881 52.296881 0 0 1 31.798698-24.246736z m38.820377 43.519782a26.148441 26.148441 0 0 0-15.908492 12.141654c-3.474268 5.979399-4.388549 13.07422-2.596558 19.748472L842.747786 928.548866c1.791991 6.655967 6.180541 12.342795 12.196511 15.798778 6.01597 3.437697 13.165648 4.388549 19.858186 2.596558l126.408511-33.682117a26.148441 26.148441 0 0 0 15.908492-12.123368c3.474268-5.979399 4.388549-13.07422 2.596558-19.748473L802.958271 77.170266a26.038727 26.038727 0 0 0-12.196511-15.798779 26.313011 26.313011 0 0 0-19.858186-2.596558l-126.408511 33.682117z" fill="#000000" p-id="12459"></path><path d="M694.853669 166.367534L771.232715 146.28992l54.60087 199.916715-76.397332 20.114185L694.853669 166.349248z m116.003991 424.848161l25.453587-6.710823L890.912117 784.458158l-25.471873 6.674252-54.582584-199.898429z m50.943745-13.403361l25.435302-6.674253L969.138011 870.985725 943.666139 877.714834 861.801405 577.812334z" fill="#000000" p-id="12460"></path></svg></span>
+                </a>
+                {{ end }}
+                <button type="button" class="nav-action nav-action--export" id="export-pdf-btn" aria-label="{{ $ui.export_pdf_aria }}">
+                    <span>{{ $ui.export_pdf }}</span>
+                    <span class="nav-action__arrow" aria-hidden="true">
+                        <svg t="1792401816134" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2826" width="16" height="16"><path d="M974.848 647.168c-28.672-30.72-86.016-48.128-167.936-48.128-44.032 0-94.208 4.096-149.504 14.336-30.72-30.72-62.464-66.56-92.16-108.544-21.504-29.696-39.936-60.416-56.32-91.136 32.768-101.376 48.128-183.296 48.128-242.688 0-66.56-23.552-136.192-93.184-136.192-21.504 0-41.984 13.312-53.248 31.744-30.72 56.32-17.408 179.2 36.864 300.032-20.48 60.416-40.96 118.784-67.584 183.296-22.528 54.272-49.152 111.616-76.8 162.816-155.648 63.488-256 137.216-265.216 194.56-4.096 21.504 3.072 41.984 18.432 57.344 5.12 4.096 25.6 21.504 59.392 21.504 103.424 0 211.968-169.984 267.264-273.408 41.984-14.336 84.992-27.648 126.976-39.936 46.08-13.312 93.184-23.552 135.168-30.72C753.664 741.376 849.92 757.76 898.048 757.76c59.392 0 80.896-24.576 88.064-45.056 11.264-25.6 3.072-54.272-10.24-69.632l-1.024 4.096z m-55.296 41.984c-4.096 21.504-25.6 35.84-55.296 35.84-8.192 0-15.36-1.024-23.552-3.072-54.272-13.312-104.448-40.96-155.648-83.968 50.176-8.192 92.16-10.24 118.784-10.24 29.696 0 55.296 1.024 71.68 6.144 19.456 4.096 50.176 17.408 44.032 55.296z m-300.032-67.584c-36.864 7.168-75.776 16.384-116.736 27.648-32.768 9.216-66.56 18.432-100.352 30.72 18.432-35.84 33.792-70.656 48.128-103.424 17.408-40.96 30.72-81.92 45.056-120.832 14.336 24.576 29.696 49.152 45.056 70.656 25.6 33.792 52.224 66.56 78.848 95.232zM434.176 83.968c6.144-11.264 17.408-17.408 26.624-17.408 29.696 0 34.816 34.816 34.816 62.464 0 46.08-14.336 116.736-37.888 197.632-40.96-112.64-44.032-205.824-23.552-242.688zM279.552 756.736c-71.68 120.832-141.312 196.608-183.296 196.608-8.192 0-15.36-3.072-21.504-7.168-8.192-8.192-12.288-18.432-10.24-30.72 8.192-43.008 89.088-103.424 215.04-158.72z" fill="#2c2c2c" p-id="2827"></path>
+                        </svg>
+                    </span>
+                </button>
+                <a href="{{ .Site.Home.RelPermalink }}" class="nav-action nav-action--ghost" data-external aria-label="{{ $ui.home }}">
+                    <span>{{ $ui.home }}</span>
+                    <span class="nav-action__arrow" aria-hidden="true">
+                        <svg t="1792401696889" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1669" width="16" height="16">
+                            <path d="M653.76 316.672H182.976L323.008 184.32a30.848 30.848 0 0 0 0-46.336 35.2 35.2 0 0 0-49.024 0L74.496 324.992A31.808 31.808 0 0 0 64 348.16c0 8.256 3.52 16.512 10.496 23.168l197.76 187.008a35.2 35.2 0 0 0 49.024 0 30.848 30.848 0 0 0 0-46.336L184.768 382.912h468.992c131.2 0 236.224 99.264 236.224 223.424 0 124.16-104.96 223.488-236.224 223.488H294.976c-19.2 0-34.944 14.848-34.944 33.088 0 18.176 15.744 33.088 34.944 33.088h358.784C823.488 896 960 766.912 960 606.336c0-160.512-136.512-289.664-306.24-289.664z"  p-id="1670">
+                            </path>
+                        </svg>
+                    </span>
+                </a>
+
+            </div>
+        </nav>
+
+        <nav class="nav-mobile" aria-label="{{ $ui.nav_aria }}">
+            {{ range $i, $item := $nav }}
+            <a href="#{{ $item.id }}" class="nav-item{{ if eq $i 0 }} active{{ end }}" data-section="{{ $item.id }}" aria-label="{{ $item.label }}"{{ if eq $i 0 }} aria-current="location"{{ end }}>
+                <span class="nav-num" aria-hidden="true">{{ printf "%02d" (add $i 1) }}</span>
+                <span>{{ $item.short }}</span>
+            </a>
+            {{ end }}
+            <a href="{{ .Site.Home.RelPermalink }}" class="nav-mobile-home" aria-label="{{ $ui.home }}">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                </svg>
+                <span>{{ $ui.mobile_home }}</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- 移动端：悬浮的中英文切换（桌面端由右侧目录里的分段按钮承担） -->
+    {{ if $altURL }}
+    <a class="lang-float" href="{{ $altURL }}" hreflang="{{ $altHrefLang }}" lang="{{ $altHrefLang }}"
+       aria-label="{{ $ui.lang_group }}" title="{{ $ui.lang_group }}">{{ $ui.lang_short }}</a>
+    {{ end }}
+
+<!-- ======================================== 二维码弹层 ========================================-->
+    <div class="qr-modal" id="qr-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ $ui.qr_aria }}">
+        <div class="qr-modal__backdrop" data-qr-close></div>
+        <div class="qr-modal__panel">
+            <button class="qr-modal__close" type="button" aria-label="{{ $ui.close }}" data-qr-close>&times;</button>
+            <h3 class="qr-modal__title"></h3>
+            <img class="qr-modal__img" src="" alt="{{ $ui.qr_aria }}" width="240" height="240" decoding="async" />
+            <p class="qr-modal__tip">{{ $ui.qr_tip }}</p>
+        </div>
+    </div>
+    <!-- ======================================== 作品详情弹层 ======================================== -->
+    <dialog id="work-dialog" class="work-dialog" aria-labelledby="wd-title">
+        <div class="work-dialog__inner">
+            <button type="button" class="work-dialog__close" aria-label="{{ $ui.close }}">×</button>
+            <img id="wd-cover" class="work-dialog__cover" alt="" />
+            <div class="work-dialog__body">
+                <h2 id="wd-title"></h2>
+                <p id="wd-intro" class="work-dialog__intro"></p>
+                <a id="wd-url" class="work-dialog__url" target="_blank" rel="noopener noreferrer">{{ $ui.dialog_url }}</a>
+                <dl class="work-dialog__star">
+                    <dt>S · {{ $ui.star.situation }}</dt><dd id="wd-situation"></dd>
+                    <dt>T · {{ $ui.star.task }}</dt><dd id="wd-task"></dd>
+                    <dt>A · {{ $ui.star.action }}</dt><dd id="wd-action"></dd>
+                    <dt>R · {{ $ui.star.result }}</dt><dd id="wd-result"></dd>
+                </dl>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- 模块化JavaScript -->
+    <script type="module" src="{{ `js/about/main.js` | relURL }}"></script>
+    <!-- 导出PDF -->
+    <script>
+        // 导出 PDF 时让默认文件名变成「姓名 - 简历」，打印结束后还原
+        (function () {
+            var original = document.title;
+            window.addEventListener("beforeprint", function () {
+                original = document.title;
+                document.title = "{{ $name }} - {{ $ui.print_resume }}";
+            });
+            window.addEventListener("afterprint", function () {
+                document.title = original;
+            });
+        })();
+    </script>
+    <!-- 二维码 -->
+    <script>
+    (function () {
+        const modal = document.getElementById('qr-modal');
+        if (!modal) return;
+        const img = modal.querySelector('.qr-modal__img');
+        const title = modal.querySelector('.qr-modal__title');
+
+        function open(qr, name) {
+            img.src = qr;
+            img.alt = '{{ $ui.qr_alt_fmt }}'.replace('{name}', name || '').trim();
+            title.textContent = name ? '{{ $ui.qr_title_fmt }}'.replace('{name}', name) : '{{ $ui.qr_title_only }}';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function close() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.contact-item--qr').forEach(function (el) {
+            el.addEventListener('click', function () {
+                open(el.dataset.qr, el.dataset.name);
+            });
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    open(el.dataset.qr, el.dataset.name);
+                }
+            });
+        });
+
+        modal.querySelectorAll('[data-qr-close]').forEach(function (el) {
+            el.addEventListener('click', close);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
+        });
+    })();
+    </script>
+</body>
+
+</html>

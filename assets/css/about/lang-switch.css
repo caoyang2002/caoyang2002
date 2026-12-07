@@ -1,0 +1,135 @@
+/* ============================================================
+   about 页面 · 中英文切换
+   桌面端：目录侧栏顶部的「中文 / EN」分段按钮
+   移动端：底部导航条上的单键切换
+   配色统一走主题变量，暗色模式自动适配。
+   ============================================================ */
+
+.nav-lang {
+    display: flex;
+    border-bottom: 1px solid var(--rule, rgba(10, 10, 10, 0.22));
+}
+
+.nav-lang__opt {
+    flex: 1 1 0;
+    padding: 8px 10px;
+    text-align: center;
+    color: var(--text-light, #8a8a85);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-lang__opt + .nav-lang__opt {
+    border-left: 1px solid var(--rule, rgba(10, 10, 10, 0.22));
+}
+
+.nav-lang__opt:hover {
+    color: var(--ink, #0a0a0a);
+    background: rgba(127, 127, 127, 0.1);
+}
+
+.nav-lang__opt.is-active {
+    color: var(--primary, #0042da);
+    background: rgba(0, 66, 218, 0.07);
+    box-shadow: inset 0 -2px 0 var(--primary, #0042da);
+}
+
+.nav-lang__opt:focus-visible {
+    outline: 2px solid var(--primary, #0042da);
+    outline-offset: -2px;
+}
+
+/* 英文标题按字母数缩放：主题的 96px 下限会把 "Selected Works" 这类长词组
+   顶出屏幕（.scene-title 是 nowrap），这里给英文单独放低上下限。 */
+html:lang(en) .scene-title {
+    --title-fs: clamp(24px, calc((100vw - var(--rail, 0px) - 2 * var(--pad, 16px)) / var(--chars, 2)), 300px);
+    letter-spacing: -0.03em;
+}
+
+/* 作品弹层的 STAR 标签：英文 "S · Situation" 比 72px 一栏更宽，放宽并禁止换行 */
+html:lang(en) .work-dialog__star {
+    grid-template-columns: 108px 1fr;
+}
+
+html:lang(en) .work-dialog__star dt {
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    html:lang(en) .work-dialog__star {
+        grid-template-columns: 1fr;
+    }
+
+    html:lang(en) .work-dialog__star dt {
+        white-space: normal;
+    }
+}
+
+/* 移动端：悬浮切换按钮（默认隐藏，桌面端用侧栏里的分段按钮） */
+.lang-float {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .lang-float {
+        position: fixed;
+        right: var(--pad, 16px);
+        bottom: calc(var(--nav-h, 52px) + 14px);
+        z-index: calc(var(--z-nav, 30) + 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 46px;
+        padding: 6px 10px;
+        border: 1px solid var(--rule, rgba(10, 10, 10, 0.22));
+        background: var(--bg, #fff);
+        color: var(--ink, #0a0a0a);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-decoration: none;
+        opacity: 0.85;
+        transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .lang-float:hover,
+    .lang-float:focus-visible {
+        opacity: 1;
+        background: var(--primary, #0042da);
+        border-color: var(--primary, #0042da);
+        color: #fff;
+    }
+
+    /* 英文目录词比中文长：底部导航给英文放大一点可用宽度并允许省略 */
+    html:lang(en) .nav-mobile .nav-item {
+        padding-left: 1px;
+        padding-right: 1px;
+    }
+
+    html:lang(en) .nav-mobile .nav-item > span:not(.nav-num) {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 9px;
+        letter-spacing: 0;
+    }
+}
+
+@media print {
+    .lang-float {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-lang__opt,
+    .lang-float {
+        transition: none;
+    }
+}

@@ -1,0 +1,116 @@
+# ============================================================================
+# about 页面 UI 文案（中 / 英）
+# 正文内容仍由 content/zh/about.md 与 content/zh/about-en.md 提供，
+# 这里只放「界面文字」：目录、按钮、弹层、打印标签等。
+# 新增语言时：复制一节并修改，同时在内容文件里写 ui_lang = "<语言代码>"。
+# ============================================================================
+
+zh:
+  html_lang: zh-CN
+  nav_head: 目录
+  nav_head_alt: Index
+  nav_aria: 主导航
+  lang_group: 语言切换
+  lang_short: EN                 # 移动端切换按钮上显示的目标语言
+  actions_head: Actions
+  browse_works: 浏览作品
+  export_pdf: 导出 PDF
+  export_pdf_aria: 导出 PDF 简历
+  home: 返回主页
+  mobile_home: 主页
+  scroll_hint: 向下滚动
+  scroll_hint_alt: Scroll
+  scroll_hint_aria: 向下滚动查看更多
+  avatar_alt: 的头像
+  detail_btn: 查看详情 →
+  dialog_url: 项目地址 →
+  print_resume: 简历
+  qr_title_fmt: 扫码添加{name}
+  qr_title_only: 扫码
+  qr_alt_fmt: "{name} 二维码"
+  qr_tip: 扫码添加 / 长按识别
+  qr_aria: 二维码
+  close: 关闭
+  star:
+    situation: 背景
+    task: 任务
+    action: 行动
+    result: 结果
+  honors:
+    awards: 荣誉奖项
+    certificates: 证书
+  skill_levels: ["", "了解", "略懂", "入门", "基础", "上手", "熟练", "扎实", "深入", "精通", "深耕"]
+  facts:
+    job_status: 状态
+    expected_city: 期望城市
+    expected_salary: 期望薪资
+    birth: 出生
+    gender: 性别
+    address: 现居
+    website: 网站
+  sections:
+    about:      { chip: 关于, chip_alt: About, title: "", meta: "", nav: 个人简介, nav_short: 简介 }
+    self_eval:  { chip: 评价, chip_alt: Self Eval, title: 自我评价, meta: Self Eval, nav: 自我评价, nav_short: 评价 }
+    skills:     { chip: 技能, chip_alt: Skills, title: 技能, meta: Skills, nav: 技能专长, nav_short: 技能 }
+    experience: { chip: 工作经历, chip_alt: Experience, title: 工作经历, meta: Experience, nav: 工作经历, nav_short: 经历 }
+    projects:   { chip: 项目经历, chip_alt: Projects, title: 项目经历, meta: Projects, nav: 项目经历, nav_short: 项目 }
+    works:      { chip: 作品展示, chip_alt: Works, title: 作品展示, meta: Selected Works, nav: 作品展示, nav_short: 作品 }
+    opensource: { chip: 开源, chip_alt: Open Source, title: 开源项目, meta: Open Source, nav: 开源项目, nav_short: 开源 }
+    education:  { chip: 教育背景, chip_alt: Education, title: 教育背景, meta: Education, nav: 教育背景, nav_short: 教育 }
+    honors:     { chip: 荣誉, chip_alt: Honors, title: 荣誉证书, meta: Honors, nav: 荣誉证书, nav_short: 荣誉 }
+    contact:    { chip: 联系信息, chip_alt: Contact, title: 联系信息, meta: Contact, nav: 联系信息, nav_short: 联系 }
+
+en:
+  html_lang: en
+  nav_head: Index
+  nav_head_alt: 目录
+  nav_aria: Main navigation
+  lang_group: Language
+  lang_short: 中文
+  actions_head: Actions
+  browse_works: Browse works
+  export_pdf: Export PDF
+  export_pdf_aria: Export resume as PDF
+  home: Back to home
+  mobile_home: Home
+  scroll_hint: Scroll
+  scroll_hint_alt: 向下滚动
+  scroll_hint_aria: Scroll down for more
+  avatar_alt: "'s portrait"
+  detail_btn: View details →
+  dialog_url: Project link →
+  print_resume: Resume
+  qr_title_fmt: "Scan to add {name}"
+  qr_title_only: Scan
+  qr_alt_fmt: "{name} QR code"
+  qr_tip: Scan to add / Press and hold to recognize
+  qr_aria: QR code
+  close: Close
+  star:
+    situation: Situation
+    task: Task
+    action: Action
+    result: Result
+  honors:
+    awards: Awards
+    certificates: Certificates
+  skill_levels: ["", "Aware", "Some", "Beginner", "Basic", "Working", "Proficient", "Solid", "Advanced", "Expert", "Mastery"]
+  facts:
+    job_status: Status
+    expected_city: Target city
+    expected_salary: Expected salary
+    birth: Born
+    gender: Gender
+    address: Based in
+    website: Website
+  sections:
+    about:      { chip: About, chip_alt: 关于, title: "", meta: "", nav: Profile, nav_short: Profile }
+    self_eval:  { chip: Self Eval, chip_alt: 评价, title: Self Evaluation, meta: Self Eval, nav: Self Evaluation, nav_short: Eval }
+    skills:     { chip: Skills, chip_alt: 技能, title: Skills, meta: Skills, nav: Skills, nav_short: Skills }
+    experience: { chip: Experience, chip_alt: 工作经历, title: Experience, meta: Experience, nav: Experience, nav_short: Exp }
+    projects:   { chip: Projects, chip_alt: 项目经历, title: Projects, meta: Projects, nav: Projects, nav_short: Projects }
+    works:      { chip: Works, chip_alt: 作品展示, title: Selected Works, meta: Selected Works, nav: Selected Works, nav_short: Works }
+    opensource: { chip: Open Source, chip_alt: 开源, title: Open Source, meta: Open Source, nav: Open Source, nav_short: OSS }
+    education:  { chip: Education, chip_alt: 教育背景, title: Education, meta: Education, nav: Education, nav_short: Edu }
+    honors:     { chip: Honors, chip_alt: 荣誉, title: Honors, meta: Honors, nav: Honors, nav_short: Honors }
+    contact:    { chip: Contact, chip_alt: 联系信息, title: Contact, meta: Contact, nav: Contact, nav_short: Contact }

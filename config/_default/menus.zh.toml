@@ -1,4 +1,4 @@
-# ===== 一级主按钮（6 个，只展开子项，不跳转）=====
+# ===== 一级主按钮（首页 / 文章随笔为普通链接，其余展开子项、不跳转）=====
 
 [[main]]
 name = '首页'
@@ -8,33 +8,38 @@ identifier = 'home'
 icon = 'home'
 
 [[main]]
+name = '文章随笔'
+pageRef = '/posts/'
+weight = 2
+
+[[main]]
 name = '文化'
 pageRef = '/culture/'
-weight = 2
+weight = 3
 identifier = 'culture'
 
 [[main]]
 name = '技术'
 pageRef = '/resources/'
-weight = 3
+weight = 4
 identifier = 'tech'
 
 [[main]]
 name = '视觉'
 # pageRef = '/creative/'
-weight = 4
+weight = 5
 identifier = 'creative'
 
 [[main]]
 name = '关于'
 # pageRef = '/about/'
-weight = 5
+weight = 6
 identifier = 'about'
 
 [[main]]
 name = '搜索'
 pageRef = '/search/'
-weight = 6
+weight = 7
 identifier = 'search'
 icon = 'search'
 

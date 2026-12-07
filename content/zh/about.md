@@ -1,6 +1,7 @@
 +++
 title = "简介及作品集"
 layout = "about"
+ui_lang = "zh"                            # 页面语言（zh / en），英文版见 about-en.md
 date = 2026-01-30T10:00:00+08:00
 draft = false
 
