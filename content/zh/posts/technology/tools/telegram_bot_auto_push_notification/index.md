@@ -31,6 +31,8 @@ aliases = []
 
 本文从零走一遍完整流程：先拿到 Bot Token 和 Chat ID，用 `curl` 与 Python 发出第一条消息，再把它接入 GitHub Actions 和 `crontab` 实现自动推送，最后说明消息格式、限流和 Token 安全等容易踩的坑。读完可以直接搭一个属于自己的通知机器人。
 
+官方链接：https://core.telegram.org/bots/api
+
 ## 准备工作：Bot Token 与 Chat ID
 
 ### 创建机器人并获取 Token
