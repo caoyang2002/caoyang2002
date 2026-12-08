@@ -1,5 +1,5 @@
 +++
-title = "亲历面试项目投毒事件：假外包仓库用 621 行空白文件植入远控木马"
+title = "亲历面试项目投毒事件：假项目仓库用 621 行空白文件植入远控木马"
 date = 2026-12-08T08:40:17+08:00
 draft = false
 author = "simons"
@@ -10,7 +10,7 @@ tags = ["供应链攻击", "恶意代码", "Node.js", "React"]
 series = ""
 weight = 0
 
-description = "一个伪装成面试/外包的 React 项目，把远控木马藏在 Vite 配置引用的 621 行空白文件里。本文逐层拆解触发点、远程加载、窃密载荷与 C2 基础设施，并给出自查和处置步骤。"
+description = "一个伪装成面试的 React 项目，把远控木马藏在 Vite 配置引用的 621 行空白文件里。本文逐层拆解触发点、远程加载、窃密载荷与 C2 基础设施"
 summary = ""
 keywords = ["供应链攻击", "恶意代码", "npm", "Node.js", "远控木马"]
 cover = ""
@@ -217,7 +217,7 @@ require('./public/vite.cookie');
 
 # 举报了
 
-![alt text](images/rep.png)
+![举报](images/rep.png)
 
 # 如何识别这类投毒仓库
 
