@@ -311,35 +311,38 @@ flowchart LR
 
 支持流程图、时序图、甘特图、思维导图等 Mermaid 语法。节点文字含特殊字符时用引号包裹。
 
-### 4.5 图片样式（alt 关键字）
+### 4.5 图片样式与缩放（title 参数）
 
-Markdown 图片的 alt 使用下列关键字即可套用样式：
+图片样式、缩放、对齐等参数写在 Markdown 图片的 **title**（第二个引号内），不再使用 alt。语法：
 
-| alt | 效果 |
-| :--- | :--- |
-| `circle` / `圆` | 圆形裁剪 + 边框阴影 |
-| `zoom` / `缩` | 缩小到 60% |
-| `shadow` / `阴影` | 圆角 + 阴影 |
-| `dline` / `虚线` | 虚线边框 |
-| `line` / `线` | 实线边框 |
-| `rev` / `反` | 色相反转 |
-| `opa` / `半透` | 50% 透明 |
-| `glazing` / `gla` / `毛玻璃` | 强模糊 + 相框感 |
-| `blur` | 模糊，悬停恢复 |
-| `gray` | 灰度，悬停恢复彩色 |
-| `zoom-shadow` / `shadow-zoom` / `圆角-阴影` / `阴影-圆角` | 缩小 + 圆角 + 阴影 |
+```markdown
+![图片替代文本](images/photo.png 'ZOOM="small" STYLE="shadow" ALIGN="center"')
+```
+
+参数（用空格分隔，值建议加引号）：
+
+| 参数 | 取值 | 效果 |
+| :--- | :--- | :--- |
+| `ZOOM` / `SIZE` / `WIDTH` | `small`(35%) / `medium`(60%) / `large`(80%) / `full`(100%) / `half`(50%) / 数字(百分比) | 控制图片宽度；默认 50%（正文宽度的一半） |
+| `STYLE` / `EFFECT` | `circle` `round` `shadow` `line` `dline` `glazing` `blur` `gray` `rev` `opa` `zoom-shadow` | 可空格或逗号分隔多个样式 |
+| `ALIGN` | `left` / `center` / `right` | 图片对齐，默认居中 |
+| `CAPTION` | 自定义文字 / `none` | 覆盖或隐藏说明文字；默认使用 alt |
+| `ENLARGE` | `false` | 关闭点击放大（默认开启） |
 
 示例：
 
 ```markdown
-![shadow](https://example.com/photo.jpg)
+![阴影配图](images/photo.png 'STYLE="shadow"')
+![小图](images/photo.png 'ZOOM="small" ALIGN="left"')
+![整版大图](images/photo.png 'ZOOM="full" STYLE="round"')
+![无说明圆图](images/photo.png 'CAPTION="none" STYLE="circle"')
 ```
 
-注意：Markdown 图片会被渲染成带 `<figcaption>` 的 `<figure>`，alt 关键字会作为说明文字显示。若不想要说明文字，改用：
+行为说明：
 
-```html
-<img src="https://example.com/photo.jpg" alt="shadow" />
-```
+- 所有图片默认宽度为正文宽度的一半，点击图片弹出灯箱放大查看（Esc / 点击背景关闭）。
+- alt 只用于无障碍描述，可用 `CAPTION` 单独控制图注；不再把样式关键字写进 alt。
+- 需要完全自定义 HTML（例如不使用 `figure`）时，仍可写原生 `<img>`。
 
 ### 4.6 文字样式（原生 HTML）
 
@@ -373,20 +376,21 @@ Markdown 图片的 alt 使用下列关键字即可套用样式：
 
 ### 4.8 时间线
 
-```html
-<div alt="timeline">
-  <div alt="timenode">
-    <div alt="meta">2024.01 ~ 2024.06 <a href="#">项目一</a></div>
-    <div alt="body">完成了第一阶段的开发与验证。</div>
-  </div>
-  <div alt="timenode">
-    <div alt="meta">2024.07 ~ 2025.01 <a href="#">项目二</a></div>
-    <div alt="body">上线并持续迭代。</div>
-  </div>
-</div>
+使用 `timeline` + `timenode` 短代码，不要手写原始 HTML：
+
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2024.01 ~ 2024.06 [项目一](#)" */>}}
+  完成了第一阶段的开发与验证。
+  {{</* /timenode */>}}
+  {{</* timenode meta="2024.07 ~ 2025.01 [项目二](#)" */>}}
+  上线并持续迭代。
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
 ```
 
-适合履历、项目历程、版本演进；普通并列内容用列表即可。
+- `timenode` 的 `meta` 与节点主体都支持 Markdown，`meta` 里可写链接。
+- 适合履历、项目历程、版本演进；普通并列内容用列表即可。
 
 ### 4.9 原生 HTML 折叠
 
@@ -550,6 +554,21 @@ password = "your-password"
 ```
 
 无参数，自动读取站点标签生成 2D 词云。适合独立页面，不适合正文中段。
+
+### 5.9 timeline / timenode（时间线）
+
+```markdown
+{{< timeline >}}
+  {{< timenode meta="2024.01 ~ 2024.06 [项目一](#)" >}}
+  完成了第一阶段的开发与验证。
+  {{< /timenode >}}
+  {{< timenode meta="2024.07 ~ 2025.01 [项目二](#)" >}}
+  上线并持续迭代。
+  {{< /timenode >}}
+{{< /timeline >}}
+```
+
+`timenode` 的 `meta` 与节点主体都支持 Markdown；用短代码替代手写 `div[alt=timeline]` 原始 HTML。
 
 ---
 
@@ -826,7 +845,7 @@ VS Code 用 Paste Image 时，项目已提供 `.vscode/settings.json`：截图�
 1. `{{< details >}}` 是空模板，不输出内容；用 `{{< collapse >}}` 或原生 `<details>`。
 2. `>![INFO]` 形式的 Markdown callout 不会生效；用 `{{< alert >}}` 或 `<blockquote alt="...">`。
 3. 旧文档中的 `<span alt="btn">` 没有样式，不要使用。
-4. 图片特效依赖 alt 关键字，alt 会作为图片说明显示；不想要说明就用原生 `<img>`。
+4. 图片样式与缩放通过 title 参数控制，不再依赖 alt；`ZOOM`、`STYLE` 等必须写在 Markdown 图片的标题里（外层用引号包裹）。
 5. `crypto` 默认密码是文章 `title`；改标题会导致旧密码失效，且它只是前端混淆。
 6. `protected` 也是前端保护，不能防抓取；敏感内容不要放正文。
 7. `echarts` 依赖 CDN；离线或网络受限时图表空白。

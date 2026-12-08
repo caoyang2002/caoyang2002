@@ -6,6 +6,8 @@ title = 'Hugo-Focus 主题介绍'
 toc = true
 categories = ["技术", "工具"]
 tags = ["Hugo", "配置", "技术"]
+description = "Hugo-Focus 主题完整介绍：代码运行、Mermaid、数学公式、图片缩放与灯箱、文字特效、提示块、时间线、折叠、短代码等语法的用法与示例。"
+summary = "Hugo-Focus 主题的功能与语法手册，覆盖代码运行、图表、公式、图片、文字特效、组件与短代码。"
 mermaid = true  # 启用 mermaid
 codeRunners = true #启用运行代码
 weight = 2
@@ -563,12 +565,12 @@ $1+1=2$
 
 ### 图片
 
-- 单色
-- 模糊
-- 半透明
-- 反色
-- 圆角
-- 边框
+- 默认宽度为正文宽度的一半
+- 点击图片弹出灯箱放大
+- 通过 title 参数控制缩放、圆角、阴影、边框、反色、半透明、灰度、模糊等样式
+- 更完整的参数与示例见下方「主题语法详解 → 图片」
+
+> 例：`![说明](images/photo.png 'ZOOM="small" STYLE="shadow"')`
 
 ## 5. 多语言
 
@@ -602,20 +604,27 @@ $1+1=2$
 
 ## 11. 时间线
 
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.1 ~ 2022.2 <a href="#">开发</a></div>
-        <div alt="body">
-            dev
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.4 ~ 2023.3 <a href="#">设计</a></div>
-        <div alt="body">
-            des
-        </div>
-    </div>
-</div>
+用 `timeline` + `timenode` 短代码编写，不必手写原始 HTML：
+
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2021.1 ~ 2022.2 [开发](#)" */>}}
+  dev
+  {{</* /timenode */>}}
+  {{</* timenode meta="2022.4 ~ 2023.3 [设计](#)" */>}}
+  des
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
+```
+
+{{< timeline >}}
+  {{< timenode meta="2021.1 ~ 2022.2 [开发](#)" >}}
+  dev
+  {{< /timenode >}}
+  {{< timenode meta="2022.4 ~ 2023.3 [设计](#)" >}}
+  des
+  {{< /timenode >}}
+{{< /timeline >}}
 
 ## 12. 折叠菜单
 
@@ -2183,100 +2192,96 @@ pie title 字符统计
 
 
 
-### 主题语法 （Thompsgo）
+## 主题语法详解
 
-#### 图片
+下面按“图片、文字、组件、短代码”几类，整理主题中已经验证可用的语法，示例都可直接复制到正文。
 
-1. 原图
- ![no](/images/test/show.jpg)
+### 图片：缩放、样式与点击放大
 
-##### 模糊
+主题对 Markdown 图片做了统一处理：默认宽度为**正文宽度的一半**；点击图片会弹出灯箱放大查看，点击背景或按 <kbd>Esc</kbd> 关闭。
+
+样式、缩放、对齐等参数写在图片的 **title**（第二对引号）里，不再使用 alt。alt 只负责无障碍描述：
+
 ```markdown
-![circle](图片地址)
-![圆](图片地址)
+![图片说明](images/photo.png 'ZOOM="small" STYLE="shadow" ALIGN="center"')
 ```
- ![circle](/images/test/show.jpg)
 
-##### 自适应缩小
+| 参数 | 取值 | 说明 |
+| :--- | :--- | :--- |
+| `ZOOM` / `SIZE` / `WIDTH` | `small`(35%) / `medium`(60%) / `large`(80%) / `full`(100%) / `half`(50%) / 数字 | 图片宽度，默认 `half`（50%） |
+| `STYLE` / `EFFECT` | `circle` `round` `shadow` `line` `dline` `glazing` `blur` `gray` `rev` `opa` `zoom-shadow` | 可空格或逗号分隔多个样式 |
+| `ALIGN` | `left` / `center` / `right` | 对齐方式，默认居中 |
+| `CAPTION` | 文字 / `none` | 覆盖或隐藏图注，默认使用 alt |
+| `ENLARGE` | `false` | 关闭点击放大 |
+
+<blockquote alt="warn"><p>参数必须写在外层引号内，例如 <code>'ZOOM="small"'</code> 或 <code>"ZOOM=small"</code>。把 <code>ZOOM="small"</code> 裸写在链接后面不是合法的 Markdown，不会被解析。</p></blockquote>
+
+#### 基础用法
+
 ```markdown
-![zoom](图片地址)
-![缩](图片地址)
+![默认半宽居中](images/photo.png)
 ```
- ![zoom](/images/test/show.jpg)
 
-##### 阴影圆角
+#### 缩放
+
 ```markdown
-![shadow](图片地址)
-![阴影](图片地址)
+![小图](images/photo.png 'ZOOM="small"')
+![大图](images/photo.png 'ZOOM="large"')
+![整版大图](images/photo.png 'ZOOM="full"')
+![自定义 70%](images/photo.png 'ZOOM="70"')
 ```
- ![shadow](/images/test/show.jpg)
 
-##### 虚线
+#### 样式
+
 ```markdown
-![dline](图片地址)
-![虚线](图片地址)
+![圆角](images/photo.png 'STYLE="round"')
+![阴影圆角](images/photo.png 'STYLE="shadow"')
+![圆形](images/photo.png 'STYLE="circle"')
+![实线边框](images/photo.png 'STYLE="line"')
+![虚线边框](images/photo.png 'STYLE="dline"')
+![阴影+缩放](images/photo.png 'STYLE="zoom-shadow"')
+![毛玻璃](images/photo.png 'STYLE="glazing"')
+![反色](images/photo.png 'STYLE="rev"')
+![半透明](images/photo.png 'STYLE="opa"')
+![灰度（悬停恢复）](images/photo.png 'STYLE="gray"')
+![模糊（悬停恢复）](images/photo.png 'STYLE="blur"')
 ```
- ![dline](/images/test/show.jpg)
 
-##### 实线
+#### 对齐与组合
+
 ```markdown
-![line](图片地址)
-![线](图片地址)
+![左对齐小图](images/photo.png 'ZOOM="small" ALIGN="left" STYLE="shadow"')
+![右对齐](images/photo.png 'ZOOM="medium" ALIGN="right" STYLE="round"')
 ```
- ![line](/images/test/show.jpg)
 
-#####  阴影圆角和自适应缩放
+#### 图注控制
+
 ```markdown
-![zoom-shadow](图片地址)
-![shadow-zoom](图片地址)
-![圆角-阴影](图片地址)
-![阴影-圆角](图片地址)
+![这行会被图注使用](images/photo.png)
+![图注改为自定义](images/photo.png 'CAPTION="这是自定义图注"')
+![不要图注](images/photo.png 'CAPTION="none"')
 ```
- ![shadow-zoom](/images/test/show.jpg)
 
-##### 色彩反转
+下面是实际效果（点击任意图片可放大）：
+
 ```markdown
-![rev](图片地址)
-![反](图片地址)
+![示例图片](/images/test/show.jpg 'ZOOM="small" STYLE="shadow"')
 ```
- ![rev](/images/test/show.jpg)
 
-##### 半透明
-```markdown
-![opa](图片地址)
-![半透](图片地址)
-```
- ![opa](/images/test/show.jpg)
+![示例图片](/images/test/show.jpg 'ZOOM="small" STYLE="shadow"')
 
-##### 毛玻璃
-```markdown
-![glazing](图片地址)
-![毛玻璃](图片地址)
-```
- ![gla](/images/test/show.jpg)
+![示例图片（大图 + 圆角）](/images/test/show.jpg 'ZOOM="large" STYLE="round"')
 
-##### 模糊特效（交互）
-```markdown
-![blur](图片地址)
-```
- ![blur](/images/test/show.jpg)
-
-##### 图片单色特效（交互）
-```markdown
-![gray](图片地址)
-```
- ![gray](/images/test/show.jpg)
-
-#### 文字
+### 文字特效
 <!-- ##### 图片靠右显示
 `<img src="https://static.cnbetacdn.com/article/2020/0626/f049de2172d4580.jpg" style="zoom: 50%;" align=right />`
 <img src="https://static.cnbetacdn.com/article/2020/0626/f049de2172d4580.jpg" style="zoom: 50%;" align=right />
 
-##### 图片靠左显示
+#### 图片靠左显示
 `<img src="https://static.cnbetacdn.com/article/2020/0626/f049de2172d4580.jpg" style="zoom: 50%;" align=left />`
 <img src="https://static.cnbetacdn.com/article/2020/0626/f049de2172d4580.jpg" style="zoom: 50%;" align=left /> -->
 
-##### 隐藏文本
+#### 隐藏文本
   1. 隐藏可显示
 
   `<span alt="hide"><span>隐藏文本</span></span>`
@@ -2297,7 +2302,7 @@ pie title 字符统计
 
 
 
-##### 蓝色小标签
+#### 蓝色小标签
 `<font title="blue"><span>蓝色小标签</span></font>`
 <font title="red"><span>红色小标签</span></font>
 
@@ -2309,37 +2314,37 @@ pie title 字符统计
 
 
 
-##### 抖音字效
+#### 抖音字效
 `<span alt="shake"><span>抖音字效</span></span>`
 <span alt="shake"><span>抖音字效</span></span>
 
 
 
-##### 字体闪烁
+#### 字体闪烁
 `<span alt="blink"><span>字体闪烁</span></span>`
 <span alt="blink"><span>字体闪烁</span></span>
 
 
 
-##### 空心字
+#### 空心字
 `<span alt="hollow"><span>空心字</span></span>`
 <span alt="hollow"><span>空心字</span></span>
 
 
 
-##### 黑底字
+#### 黑底字
 `<span alt="str"><span>黑底字</span></span>`
 <span alt="str"><span>黑底字</span></span>
 
 
 
-##### 发光文字背景
+#### 发光文字背景
 `<span alt=glow>发光文字背景</span>`
 <span alt=glow>发光文字背景</span>
 
 
 
-##### 提示块
+#### 提示块
 
 `<blockquote alt="danger"><p>危险型提示块</p></blockquote>`
 
@@ -2358,27 +2363,19 @@ pie title 字符统计
 
 
 
-##### 字体颜色
+#### 字体颜色
 `<span style="color:red">this text is red</span>`
 <span style="color:red">this text is red</span>
 
 
 
-##### 彩虹字
+#### 彩虹字
 `<span alt="rainbow"><span>彩虹变换字体特效</span></span>`
 <span alt="rainbow"><span>彩虹变换字体特效</span></span>
 
 
 
-##### 文本按钮
-
-`<span alt=btn>fds</span>`
-
-<span alt=btn>文本按钮</span>
-
-
-
-##### 折叠菜单
+#### 折叠菜单
 
 ```html
 <details>
@@ -2391,38 +2388,124 @@ pie title 字符统计
 
 
 
-##### 时间线（推荐使用mermaid）
+#### 时间线
 
-```html
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.9 ~ 2022.6 <a href="#">大一</a></div>
-        <div alt="body">
-            什么也没做。
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.9 ~ 2023.6 <a href="#">大二</a></div>
-        <div alt="body">
-            也是什么都没做。。。
-        </div>
-    </div>
-</div>
+`timeline` 内含若干 `timenode`，`meta` 支持 Markdown（可放链接），节点主体也支持 Markdown：
+
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2021.9 ~ 2022.6 [大一](#)" */>}}
+  什么也没做。
+  {{</* /timenode */>}}
+  {{</* timenode meta="2022.9 ~ 2023.6 [大二](#)" */>}}
+  也是什么都没做。。。
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
 ```
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.9 ~ 2022.6 <a href="#">大一</a></div>
-        <div alt="body">
-            什么也没做。
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.9 ~ 2023.6 <a href="#">大二</a></div>
-        <div alt="body">
-            也是什么都没做。。。
-        </div>
-    </div>
-</div>
+
+{{< timeline >}}
+  {{< timenode meta="2021.9 ~ 2022.6 [大一](#)" >}}
+  什么也没做。
+  {{< /timenode >}}
+  {{< timenode meta="2022.9 ~ 2023.6 [大二](#)" >}}
+  也是什么都没做。。。
+  {{< /timenode >}}
+{{< /timeline >}}
+
+### 短代码
+
+主题内置一组短代码，写法为 `{{</* 名称 参数 */>}}` 或 `{{</* 名称 */>}}内容{{</* /名称 */>}}`。下面的示例代码块都已转义，复制到正文时去掉 `/* */` 即可。
+
+#### alert 提示框
+
+```markdown
+{{</* alert "info" "标题" */>}}
+正文支持 **Markdown**。
+{{</* /alert */>}}
+```
+
+类型可选 `info`、`warning`、`success`、`danger`、`note`，省略时默认 `info`。
+
+{{< alert "info" "示例提示" >}}
+这是一个 alert 提示框，支持 **Markdown**。
+{{< /alert >}}
+
+#### collapse 折叠面板
+
+```markdown
+{{</* collapse summary="点击展开" */>}}
+被折叠的内容，支持 **Markdown**、列表与代码块。
+{{</* /collapse */>}}
+```
+
+设置 `openByDefault="true"` 可默认展开；不要使用 `{{</* details */>}}`（主题里是空模板）。
+
+{{< collapse summary="点击展开示例" >}}
+这是折叠面板里的内容。
+{{< /collapse >}}
+
+#### book 书籍卡片
+
+```markdown
+{{</* book
+    cover="https://example.com/book.jpg"
+    title_zh="书名"
+    title_en="Book Title"
+    author="作者"
+    publisher="出版社"
+    year="2024-01-01"
+    description="内容简介。"
+    rating="8.8"
+*/>}}
+```
+
+注意参数名是 `colection`（主题现有拼写），不是 `collection`；`rating` 为 10 分制。
+
+#### echarts 交互图表
+
+```markdown
+{{</* echarts width="100%" height="400px" */>}}
+{
+  title: { text: '示例图表' },
+  tooltip: { trigger: 'axis' },
+  xAxis: { type: 'category', data: ['A', 'B', 'C'] },
+  yAxis: { type: 'value' },
+  series: [{ type: 'bar', data: [12, 20, 15] }]
+}
+{{</* /echarts */>}}
+```
+
+内部必须是合法的 JavaScript 对象字面量，依赖 CDN 加载 ECharts，离线时图表空白。
+
+#### crypto / protected 前端隐藏
+
+```markdown
+{{</* crypto */>}}
+默认密码是文章 title。
+{{</* /crypto */>}}
+
+{{%/* protected "your-password" */%}}
+指定密码隐藏的内容。
+{{%/* /protected */%}}
+```
+
+两者都是前端 Base64 混淆，不是真正加密，不要放敏感信息。
+
+#### wordcloud 标签词云
+
+```markdown
+{{</* wordcloud */>}}
+```
+
+自动读取站点标签生成词云，适合独立页面，不建议放在正文中段。
+
+#### notice 旧式提示
+
+```markdown
+{{</* notice note */>}}
+这是一条注意事项，新文章优先使用 alert。
+{{</* /notice */>}}
+```
 
 
 # 其它解释

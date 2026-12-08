@@ -74,12 +74,10 @@
 {{ $hasSelfEval := gt (len .Params.self_eval) 0 }}
 {{ $hasSkills := gt (len .Params.skills) 0 }}
 {{ $hasExp := gt (len .Params.experiences) 0 }}
-{{ $hasProj := gt (len .Params.experiences) 0 }}
 {{ $hasWorks := gt (len .Params.projects) 0 }}
 {{ $hasContact := gt (len .Params.contacts) 0 }}
 {{ $hasEdu := gt (len .Params.education) 0 }}
 {{ $hasHonors := or (gt (len .Params.awards) 0) (gt (len .Params.certificates) 0) }}
-{{ $hasOS := gt (len .Params.opensource) 0 }}
 
 {{/* 姓名：优先用 name，没有则退回页面 title；nickname 作为副标 */}}
 {{ $name := .Params.name | default .Title }}
@@ -101,9 +99,7 @@
 {{ if $hasSelfEval }}{{ $s := index $ui.sections "self_eval" }}{{ $nav = $nav | append (dict "id" "self_eval" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasSkills }}{{ $s := index $ui.sections "skills" }}{{ $nav = $nav | append (dict "id" "skills" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasExp }}{{ $s := index $ui.sections "experience" }}{{ $nav = $nav | append (dict "id" "experience" "label" $s.nav "short" $s.nav_short) }}{{ end }}
-{{ if $hasProj }}{{ $s := index $ui.sections "projects" }}{{ $nav = $nav | append (dict "id" "projects" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasWorks }}{{ $s := index $ui.sections "works" }}{{ $nav = $nav | append (dict "id" "works" "label" $s.nav "short" $s.nav_short) }}{{ end }}
-{{ if $hasOS }}{{ $s := index $ui.sections "opensource" }}{{ $nav = $nav | append (dict "id" "opensource" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasEdu }}{{ $s := index $ui.sections "education" }}{{ $nav = $nav | append (dict "id" "education" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasHonors }}{{ $s := index $ui.sections "honors" }}{{ $nav = $nav | append (dict "id" "honors" "label" $s.nav "short" $s.nav_short) }}{{ end }}
 {{ if $hasContact }}{{ $s := index $ui.sections "contact" }}{{ $nav = $nav | append (dict "id" "contact" "label" $s.nav "short" $s.nav_short) }}{{ end }}
@@ -293,7 +289,7 @@
         </section>
         {{ end }}
 
-<!-- ==================================== 04 工作经验：标题放大淡出 → 时间轴行从左向右擦入 ==================================== -->
+<!-- ==================================== 04 工作经历：标题放大淡出 → 时间轴行从左向右擦入 ==================================== -->
         {{ if $hasExp }}
         {{ $n = add $n 1 }}
         <section class="scene scene-experience" id="experience" data-scene="experience" data-tone="paper">
@@ -337,50 +333,7 @@
         </section>
         {{ end }}
 
-<!-- ==================================== 04 项目：标题放大淡出 → 项目卡自下而上擦入 ==================================== -->
-        {{ if $hasProj }}
-        {{ $n = add $n 1 }}
-        <section class="scene scene-projects" id="projects" data-scene="projects" data-tone="paper">
-            <div class="scene-stage">
-                {{ $grid }}
-
-                <header class="swiss-label swiss-label--float">
-                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
-                    {{ $s := index $ui.sections "projects" }}
-                    <span class="swiss-label__zh">{{ $s.chip }}</span>
-                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
-                </header>
-
-                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
-
-                <div class="scene-viewport">
-                    <div class="scene-body">
-                        <div class="grid proj-grid">
-                            {{ range $i, $p := .Params.experiences }}
-                            <article class="proj-card" data-reveal="up">
-                                <span class="proj-index">{{ printf "%02d" (add $i 1) }}</span>
-                                <h3 class="proj-title">{{ $p.title }}{{ with $p.company }} | {{ . }}{{ end }}</h3>
-                                {{ with $p.period }}<p class="proj-period">{{ . }}</p>{{ end }}
-                                {{ with $p.details }}
-                                <ul class="exp-details">
-                                    {{ range . }}<li>{{ . }}</li>{{ end }}
-                                </ul>
-                                {{ end }}
-                            </article>
-                            {{ end }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="scene-meta" aria-hidden="true">
-                    <span>{{ $s.meta }}</span>
-                    <span><span data-scene-progress>000</span> / 100</span>
-                </div>
-            </div>
-        </section>
-        {{ end }}
-
-<!-- ==================================== 04 作品展示：标题放大淡出，同时背景纸白 → 墨黑，卡片逐张擦入 ==================================== -->
+<!-- ==================================== 05 项目作品：标题放大淡出，同时背景纸白 → 墨黑，卡片逐张擦入 ==================================== -->
         {{ if $hasWorks }}
         {{ $n = add $n 1 }}
         <section class="scene scene-works" id="works" data-scene="works" data-tone="ink">
@@ -448,45 +401,7 @@
 
 
 
-<!-- ==================================== 开源项目：链接卡片 ==================================== -->
-        {{ if $hasOS }}
-        {{ $n = add $n 1 }}
-        <section class="scene scene-opensource" id="opensource" data-scene="opensource" data-tone="paper">
-            <div class="scene-stage">
-                {{ $grid }}
-
-                <header class="swiss-label swiss-label--float">
-                    <span class="swiss-label__num">{{ printf "%02d" $n }}</span>
-                    {{ $s := index $ui.sections "opensource" }}
-                    <span class="swiss-label__zh">{{ $s.chip }}</span>
-                    <span class="swiss-label__en">{{ $s.chip_alt }}</span>
-                </header>
-
-                <h2 class="scene-title" style="--chars:{{ strings.RuneCount $s.title }}">{{ $s.title }}</h2>
-
-                <div class="scene-viewport">
-                    <div class="scene-body">
-                        <div class="os-grid">
-                            {{ range .Params.opensource }}
-                            <a class="os-item" href="{{ .url }}" target="_blank" rel="noopener noreferrer" data-reveal="up">
-                                <h3 class="os-name">{{ .name }}</h3>
-                                <p class="os-desc">{{ .desc }}</p>
-                                <span class="os-url">{{ .url | replaceRE "^https?://" "" | strings.TrimSuffix "/" }}</span>
-                            </a>
-                            {{ end }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="scene-meta" aria-hidden="true">
-                    <span>{{ $s.meta }}</span>
-                    <span><span data-scene-progress>000</span> / 100</span>
-                </div>
-            </div>
-        </section>
-        {{ end }}
-
-<!-- ==================================== 教育背景：沿用经历的时间轴版式 ==================================== -->
+<!-- ==================================== 06 教育背景：沿用经历的时间轴版式 ==================================== -->
         {{ if $hasEdu }}
         {{ $n = add $n 1 }}
         <section class="scene scene-education" id="education" data-scene="education" data-tone="paper">
@@ -530,7 +445,7 @@
         </section>
         {{ end }}
 
-<!-- ==================================== 荣誉证书：奖项 + 证书两栏 ==================================== -->
+<!-- ==================================== 07 荣誉证书：奖项 + 证书两栏 ==================================== -->
         {{ if $hasHonors }}
         {{ $n = add $n 1 }}
         <section class="scene scene-honors" id="honors" data-scene="honors" data-tone="paper">
@@ -586,7 +501,7 @@
             </div>
         </section>
         {{ end }}
-<!-- ==================================== 06 联系信息：整块蓝面，标题放大淡出 → 联系行擦入 ==================================== -->
+<!-- ==================================== 08 联系信息：整块蓝面，标题放大淡出 → 联系行擦入 ==================================== -->
         {{ if $hasContact }}
         {{ $n = add $n 1 }}
         <section class="scene scene-contact" id="contact" data-scene="contact" data-tone="blue">

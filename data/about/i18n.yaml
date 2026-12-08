@@ -53,9 +53,7 @@ zh:
     self_eval:  { chip: 评价, chip_alt: Self Eval, title: 自我评价, meta: Self Eval, nav: 自我评价, nav_short: 评价 }
     skills:     { chip: 技能, chip_alt: Skills, title: 技能, meta: Skills, nav: 技能专长, nav_short: 技能 }
     experience: { chip: 工作经历, chip_alt: Experience, title: 工作经历, meta: Experience, nav: 工作经历, nav_short: 经历 }
-    projects:   { chip: 项目经历, chip_alt: Projects, title: 项目经历, meta: Projects, nav: 项目经历, nav_short: 项目 }
-    works:      { chip: 作品展示, chip_alt: Works, title: 作品展示, meta: Selected Works, nav: 作品展示, nav_short: 作品 }
-    opensource: { chip: 开源, chip_alt: Open Source, title: 开源项目, meta: Open Source, nav: 开源项目, nav_short: 开源 }
+    works:      { chip: 作品, chip_alt: Works, title: 项目作品, meta: Selected Works, nav: 项目作品, nav_short: 作品 }
     education:  { chip: 教育背景, chip_alt: Education, title: 教育背景, meta: Education, nav: 教育背景, nav_short: 教育 }
     honors:     { chip: 荣誉, chip_alt: Honors, title: 荣誉证书, meta: Honors, nav: 荣誉证书, nav_short: 荣誉 }
     contact:    { chip: 联系信息, chip_alt: Contact, title: 联系信息, meta: Contact, nav: 联系信息, nav_short: 联系 }
@@ -108,9 +106,7 @@ en:
     self_eval:  { chip: Self Eval, chip_alt: 评价, title: Self Evaluation, meta: Self Eval, nav: Self Evaluation, nav_short: Eval }
     skills:     { chip: Skills, chip_alt: 技能, title: Skills, meta: Skills, nav: Skills, nav_short: Skills }
     experience: { chip: Experience, chip_alt: 工作经历, title: Experience, meta: Experience, nav: Experience, nav_short: Exp }
-    projects:   { chip: Projects, chip_alt: 项目经历, title: Projects, meta: Projects, nav: Projects, nav_short: Projects }
-    works:      { chip: Works, chip_alt: 作品展示, title: Selected Works, meta: Selected Works, nav: Selected Works, nav_short: Works }
-    opensource: { chip: Open Source, chip_alt: 开源, title: Open Source, meta: Open Source, nav: Open Source, nav_short: OSS }
+    works:      { chip: Works, chip_alt: 作品, title: Projects & Works, meta: Selected Works, nav: Projects, nav_short: Projects }
     education:  { chip: Education, chip_alt: 教育背景, title: Education, meta: Education, nav: Education, nav_short: Edu }
     honors:     { chip: Honors, chip_alt: 荣誉, title: Honors, meta: Honors, nav: Honors, nav_short: Honors }
     contact:    { chip: Contact, chip_alt: 联系信息, title: Contact, meta: Contact, nav: Contact, nav_short: Contact }

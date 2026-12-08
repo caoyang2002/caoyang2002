@@ -1,5 +1,5 @@
 +++
-title = "Profile & Portfolio"
+title = "Resume & Portfolio"
 layout = "about"
 ui_lang = "en"                            # 页面语言（zh / en），用于模板选择 UI 文案
 url = "/en/about/"                        # 英文版固定 URL
@@ -9,8 +9,8 @@ draft = false
 # ======================================================================== Profile
 name = "Mingming Ruyue"                   # display name (mock)
 nickname = "Simons"
-job_intent = "Professional interjection artist"   # headline
-bio = "Inserting every remark that should stay unsaid, at every moment it should stay unsaid."
+job_intent = "Software Engineer (AI Applications)"   # headline
+bio = "Familiar with software project management and delivery; most recent work has been in AI, Web and Web3 projects."
 job_status = "Employed"
 expected_city = "Yiwu / Remote"
 expected_salary = "Negotiable"
@@ -23,13 +23,13 @@ avatar = "/about/avatar.jpg"
 
 # ======================================================================== Self evaluation
 [[self_eval]]
-text = "3 years of full-stack experience, fluent in the React stack; led performance work on single-page apps and cut first paint time by 40%."
+text = "4 years of full-stack experience, mainly in React/Go/C++/Python/Rust; built e-commerce SaaS, community SaaS, tool sites and video-editing software, leading projects end to end."
 
 [[self_eval]]
-text = "Design-minded engineer: collaborates closely with design teams and cares about detail and user experience."
+text = "Design-minded, works efficiently with design teams and cares about user experience."
 
 [[self_eval]]
-text = "Comfortable with front-end tooling and CI/CD; experience building component libraries and improving team efficiency."
+text = "Familiar with front-end tooling and CI/CD; experience packaging component libraries and improving team efficiency."
 
 # ======================================================================== Skills (icons are Font Awesome 4 names)
 [[skills]]
@@ -42,7 +42,7 @@ level = 7
 [[skills]]
 name = "UI/UX Design"
 icon = "fa-paint-brush"
-description = "Designing clean, usable product interfaces from the user's point of view"
+description = "Designing clean, easy-to-use product interfaces from the user's perspective"
 tags = ["Figma", "Prototyping", "Visual design", "User research"]
 level = 7
 
@@ -60,40 +60,41 @@ description = "Fluent with development tooling to raise efficiency and keep qual
 tags = ["Git", "Docker", "CI/CD", "VS Code", "Performance"]
 level = 5
 
-[[skills]]
-name = "Graphic Design"
-icon = "fa-picture-o"
-description = "Visual design skills for posters, brand materials and other print work"
-tags = ["Photoshop", "Illustrator", "Layout", "Brand visuals", "Color theory"]
-level = 6
+# [[skills]]
+# name = "Graphic Design"
+# icon = "fa-picture-o"
+# description = "Visual design skills for posters, brand materials and other print work"
+# tags = ["Photoshop", "Illustrator", "Layout", "Brand visuals", "Color theory"]
+# level = 6
 
-[[skills]]
-name = "Typography & Layout"
-icon = "fa-align-left"
-description = "Grid and typographic principles that balance hierarchy and readability"
-tags = ["Grid systems", "Typography", "Information hierarchy", "Visual rhythm"]
-level = 6
+# [[skills]]
+# name = "Typography & Layout"
+# icon = "fa-align-left"
+# description = "Grid and typographic principles that balance hierarchy and readability"
+# tags = ["Grid systems", "Typography", "Information hierarchy", "Visual rhythm"]
+# level = 6
 
-[[skills]]
-name = "Photography"
-icon = "fa-camera"
-description = "Composition and lighting for product and scene shoots, including post-processing"
-tags = ["Composition", "Lighting", "Lightroom", "Retouching", "Product shots"]
-level = 5
+# [[skills]]
+# name = "Photography"
+# icon = "fa-camera"
+# description = "Composition and lighting for product and scene shoots, including post-processing"
+# tags = ["Composition", "Lighting", "Lightroom", "Retouching", "Product shots"]
+# level = 5
 
-[[skills]]
-name = "Video Production"
-icon = "fa-film"
-description = "Shooting and editing workflow, able to deliver short films end to end"
-tags = ["DaVinci Resolve", "After Effects", "Editing", "Color grading", "Storyboards"]
-level = 7
+# [[skills]]
+# name = "Video Production"
+# icon = "fa-film"
+# description = "Shooting and editing workflow, able to deliver short films end to end"
+# tags = ["DaVinci Resolve", "After Effects", "Editing", "Color grading", "Storyboards"]
+# level = 7
 
-[[skills]]
-name = "Directing"
-icon = "fa-video-camera"
-description = "An eye for audio-visual language and storytelling, coordinating set and content"
-tags = ["Storyboards", "Mise-en-scène", "Narrative structure", "Teamwork"]
-level = 4
+# [[skills]]
+# name = "Directing"
+# icon = "fa-video-camera"
+# description = "An eye for audio-visual language and storytelling, coordinating set and content"
+# tags = ["Storyboards", "Mise-en-scène", "Narrative structure", "Teamwork"]
+# level = 4
+
 
 # ======================================================================== Experience
 [[experiences]]
@@ -101,33 +102,16 @@ title = "Deployment Solution"
 company = "T** Foundation"
 period = "2024.07 - 2024.08"
 details = [
-    "Fixed the foundation's website deployment and improved desktop and mobile layouts"
+    "Fixed the foundation's website deployment",
+    "Improved desktop and mobile layouts"
 ]
 [[experiences]]
 title = "Front-end Solution"
 company = "Wuxiang (Nantang DAO)"
 period = "2025.04 - 2025.05"
 details = [
-    "Built and deployed the rural map project for the Chengdu and Ya'an regions"
-]
-
-[[experiences]]
-title = "Front-end Development Intern"
-company = "Sample Internet Co."
-period = "2022.07 - 2022.12"
-details = [
-    "Helped build the company website and campaign pages with multi-device support",
-    "Took part in front-end code review, fixed 30+ production bugs and improved stability",
-    "Learned and applied TailwindCSS, Pinia and related tools, shipping independent modules"
-]
-
-[[experiences]]
-title = "Personal project — Minimal blog"
-period = "2025.01 - 2026.01"
-details = [
-    "Static blog built with Hugo + TailwindCSS, with categories, tags and search",
-    "Custom theme styles and responsive layout for desktop, tablet and phone",
-    "Deployed to GitHub Pages with automated builds on every push"
+    "Built the rural map project for the Chengdu and Ya'an regions",
+    "Deployed the project to production"
 ]
 
 # ======================================================================== Selected works
@@ -141,7 +125,6 @@ svg = '''<svg viewBox="0 0 100 100" fill="currentColor">
   <line x1="30" y1="50" x2="80" y2="50" stroke="currentColor" stroke-width="1.5"/>
   <line x1="30" y1="70" x2="60" y2="70" stroke="currentColor" stroke-width="1.5"/>
 </svg>'''
-cover = "/images/project-mock-1.png"
 url = "https://example.com/project/1"
 intro = "Corporate website rebuild (mock): a refresh around brand image and access performance, with a new information architecture, a unified design language and multi-device support."
 [projects.star]
@@ -162,7 +145,6 @@ svg = '''<svg viewBox="0 0 100 100" fill="currentColor">
   <circle cx="65" cy="30" r="2" fill="currentColor"/>
   <rect x="30" y="45" width="40" height="35" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/>
 </svg>'''
-cover = "/images/project-mock-2.png"
 url = "https://example.com/project/2"
 intro = "E-commerce mini program (mock): a lightweight mobile shopping app covering browsing, cart and checkout."
 [projects.star]
@@ -180,7 +162,6 @@ svg = '''<svg viewBox="0 0 100 100" fill="currentColor">
   <polyline points="20,70 30,50 40,60 50,30 60,45 70,20 80,35" stroke="currentColor" stroke-width="2" fill="none"/>
   <line x1="20" y1="80" x2="80" y2="80" stroke="currentColor" stroke-width="1.5"/>
 </svg>'''
-cover = "/images/project-mock-3.png"
 url = "https://example.com/project/3"
 intro = "Data visualization platform (mock): dashboards for operations and business analysis, with filters, linked charts and export."
 [projects.star]
@@ -200,7 +181,6 @@ svg = '''<svg viewBox="0 0 100 100" fill="currentColor">
   <line x1="25" y1="50" x2="60" y2="50" stroke="currentColor" stroke-width="1.5"/>
   <line x1="25" y1="60" x2="70" y2="60" stroke="currentColor" stroke-width="1.5"/>
 </svg>'''
-cover = "/images/project-mock-4.png"
 url = "https://example.com/project/4"
 intro = "Personal blog system (mock): a writing and portfolio site based on a static site generator, focused on load speed and reading experience."
 [projects.star]
@@ -208,17 +188,6 @@ situation = "Needed a low-maintenance personal publishing site"
 task = "Implement categories, tags and search with a good experience on every device"
 action = "Generated static pages with Hugo, customised the Tailwind theme and responsive layout, set up automated build and deploy"
 result = "Stable static deployment with an automated content update flow"
-
-# ======================================================================== Open source
-[[opensource]]
-name = "GitHub"
-desc = "Personal repositories and project sources"
-url = "https://example.com/github"
-
-[[opensource]]
-name = "Tech Blog"
-desc = "Articles on front-end tooling and performance"
-url = "https://example.com/blog"
 
 # ======================================================================== Education
 [[education]]
@@ -282,6 +251,12 @@ name = "GitHub"
 icon = "fa-github"
 value = "caoyang2002"
 url = "https://github.com/caoyang2002"
+
+[[contacts]]
+name = "Blog"
+icon = "fa-rss"
+value = "simons.qzz.io/posts"
+url = "https://simons.qzz.io/posts/"
 
 [[contacts]]
 name = "X"
